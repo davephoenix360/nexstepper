@@ -19,6 +19,7 @@ import {
 } from "@/components/editable";
 import { useSectionPrint } from "@/components/editable/use-section-print";
 import { PrintPrefsBar } from "@/components/editable/print-prefs-bar";
+import { FieldLeafAttention } from "./field";
 import { DateRange } from "./date-range";
 import { ContactLineEditable, LocationLineEditable } from "./header-lines";
 
@@ -207,12 +208,18 @@ function ClassicWithForm({
 
             {/* Label */}
             {editable ? (
-              <EditableText
-                path="sections.basics.label"
-                as="p"
-                className="mt-1 text-[12pt] font-medium text-zinc-600"
-                placeholder="Senior Software Engineer"
-              />
+              <>
+                <EditableText
+                  path="sections.basics.label"
+                  as="p"
+                  className="mt-1 text-[12pt] font-medium text-zinc-600"
+                  placeholder="Senior Software Engineer"
+                />
+                <FieldLeafAttention
+                  path="sections.basics.label"
+                  kind="scalar"
+                />
+              </>
             ) : (
               isSet(b.label) && (
                 <p className="mt-1 text-[12pt] font-medium text-zinc-600">
@@ -280,12 +287,18 @@ function ClassicWithForm({
         {showSummary && (
           <Section id="section-summary" sectionSlug="summary" title="Summary" className={printHiddenIf(!isSet(b.summary))}>
             {editable ? (
-              <EditableTextarea
-                path="sections.basics.summary"
-                rows={4}
-                className="text-[11pt]"
-                placeholder="A couple of lines summarizing who you are and what you're looking for."
-              />
+              <>
+                <EditableTextarea
+                  path="sections.basics.summary"
+                  rows={4}
+                  className="text-[11pt]"
+                  placeholder="A couple of lines summarizing who you are and what you're looking for."
+                />
+                <FieldLeafAttention
+                  path="sections.basics.summary"
+                  kind="scalar"
+                />
+              </>
             ) : (
               <p className="text-[11pt]">{b.summary}</p>
             )}
@@ -923,6 +936,10 @@ function SkillsInline() {
               path={`sections.skills.${i}.keywords`}
               placeholder="keyword"
             />
+            <FieldLeafAttention
+              path={`sections.skills.${i}.keywords`}
+              kind="array"
+            />
           </div>
         </div>
       ))}
@@ -1145,17 +1162,20 @@ function ProjectsInline() {
           </div>
         </div>
       ))}
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={handleAdd}
-        className="no-print"
-        data-testid="add-project"
-      >
-        <Plus className="mr-1 size-3" />
-        Add a project
-      </Button>
+      <div className="flex items-center gap-1">
+        <FieldLeafAttention path="sections.projects" kind="array" />
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={handleAdd}
+          className="no-print"
+          data-testid="add-project"
+        >
+          <Plus className="mr-1 size-3" />
+          Add a project
+        </Button>
+      </div>
     </div>
   );
 }

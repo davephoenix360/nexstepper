@@ -122,6 +122,8 @@ ScoreBreakdown + ResumeData + JobPosting
   → buildMeasuredIssuePrompt()
   → askScout()
   → /api/chat → editResume.{replaceWorkHighlight,setBasics,addSkills,addProject}
+   → lib/chat/score-mutation.ts   [broadened success gate]
+   → app/api/chat/route.ts        [recompute on any measured leaf edit]
 ```
 
 ### 1. One issue shape, one resolver
@@ -265,6 +267,10 @@ scroll-only targets, but any path used by an inline icon must come from
   - `components/resume-templates/editable-section.tsx`
   - `components/resume-templates/classic.tsx`
   - `lib/chat/bullet-improvement-prompt.ts` (compatibility wrapper)
+   - `lib/chat/tools/types.ts` (exact `editResume` operation contracts)
+   - `lib/chat/tools/edit-resume.ts` (surgical operation executor)
+   - `lib/chat/score-mutation.ts` (broadened recompute gate)
+   - `app/api/chat/route.ts` (recompute after any measured leaf edit)
   - `app/(dashboard)/dashboard/resumes/[id]/page.tsx`
   - existing bullet issue / tip / prompt / interaction tests
 - **Deleted:** none.
@@ -319,6 +325,8 @@ The existing persisted `score_snapshots.breakdown`, `matchBreakdown`,
       intermediate modal.
 - [ ] The prompt names the correct `editResume` operation for the issue
       kind and keeps the exact path / current text.
+- [ ] A successful `replaceWorkHighlight`, `setBasics`, `addSkills` or
+      `addProject` handoff recomputes the score and emits `score_updated`.
 - [ ] A locally edited leaf hides its icon until a fresh measurement.
 - [ ] Missing skills and projects prompt Scout to ask for facts rather
       than invent them.

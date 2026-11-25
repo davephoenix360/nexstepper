@@ -53,7 +53,7 @@ import { trackServer } from '@/lib/posthog/server';
 import { PostHogEvents } from '@/lib/posthog/events';
 import { recomputeVariantScore } from '@/lib/scoring-async/recompute-variant';
 import {
-  editResumeHasReplaceWorkHighlight,
+  editResumeHasMeasuredLeafEdit,
   toolResultSucceeded
 } from '@/lib/chat/score-mutation';
 
@@ -572,8 +572,9 @@ export async function POST(req: NextRequest) {
       // Set when a resume-mutating tool ran, so we can tell the client to
       // revalidate the editor before the stream closes.
       let resumeMutated = false;
-      // A surgical bullet edit changes a measured leaf. Its tool-call id is
-      // remembered here so only a SUCCESSFUL result triggers a recompute —
+      // A surgical edit to an inline-issue leaf changes a measured value.
+      // Its tool-call id is remembered here so only a SUCCESSFUL result
+      // triggers a recompute —
       // setting this on the call itself would leave a stale marker after a
       // no-op or failed edit. The result check is the source of truth.
       const scoreEditCallIds = new Set<string>();
@@ -602,7 +603,7 @@ export async function POST(req: NextRequest) {
             }
             if (
               part.toolName === 'editResume' &&
-              editResumeHasReplaceWorkHighlight(part.input)
+              editResumeHasMeasuredLeafEdit(part.input)
             ) {
               scoreEditCallIds.add(part.toolCallId);
             }
@@ -636,8 +637,8 @@ export async function POST(req: NextRequest) {
           );
         }
 
-        // A surgical bullet edit changes the measured leaf the attention
-        // icon came from. Persist a fresh full snapshot before `done`, then
+        // A surgical edit changed a measured leaf the attention icon came
+        // from. Persist a fresh full snapshot before `done`, then
         // tell the client so its coalesced refresh reads the new score and
         // the icon disappears. A recompute failure must not break the chat
         // stream — the successful edit is still on disk.

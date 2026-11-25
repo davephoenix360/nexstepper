@@ -71,10 +71,44 @@ import { useFormContext, useWatch, type Control } from 'react-hook-form';
 import { EditableText, EditableTextarea } from '@/components/editable/editable-text';
 import { KeywordChips } from '@/components/editable/keyword-chips';
 import { BulletList } from '@/components/editable/bullet-list';
+import { MeasuredIssueAttention } from '@/components/editable/measured-issue-attention';
+import { useMeasuredIssues } from '@/components/editable/variant-issues-context';
 import { RichText } from '@/components/rich-text/rich-text';
+import { serializeLeafArray } from '@/lib/scoring/issue-metrics';
 import { cn } from '@/lib/utils';
 
 import type { ResumeData } from '@/lib/resume-schema';
+
+/**
+ * Render an issue marker beside one editable leaf.
+ *
+ * This is mounted ONLY in the editable branch, where a FormProvider exists.
+ * The read-only render (preview / share link / print) never calls `useWatch`
+ * and never creates an editor affordance — the marker has `no-print` as a
+ * second line of defence.
+ */
+export function FieldLeafAttention({
+  path,
+  kind
+}: {
+  path: string;
+  kind: 'scalar' | 'array';
+}) {
+  const issues = useMeasuredIssues(path);
+  const form = useFormContext() as unknown as { control: Control };
+  const watched = useWatch({ control: form.control, name: path as never });
+  const freshnessValue =
+    kind === 'array'
+      ? serializeLeafArray(Array.isArray(watched) ? watched : [])
+      : str(watched);
+  return (
+    <MeasuredIssueAttention
+      path={path}
+      issues={issues}
+      freshnessValue={freshnessValue}
+    />
+  );
+}
 
 /**
  * The "where am I rendering" signal passed to every Field*. Templates
@@ -252,13 +286,16 @@ export function Field({
 }: FieldProps) {
   if (mode.editable) {
     return (
-      <EditableText
-        path={path}
-        className={className}
-        editingClassName={editingClassName}
-        placeholder={placeholder}
-        {...(as ? { as } : {})}
-      />
+      <>
+        <EditableText
+          path={path}
+          className={className}
+          editingClassName={editingClassName}
+          placeholder={placeholder}
+          {...(as ? { as } : {})}
+        />
+        <FieldLeafAttention path={path} kind="scalar" />
+      </>
     );
   }
   const value = str(read(mode.data, path));
@@ -325,12 +362,15 @@ export function FieldArea({
 }: FieldAreaProps) {
   if (mode.editable) {
     return (
-      <EditableTextarea
-        path={path}
-        className={className}
-        placeholder={placeholder}
-        rows={rows}
-      />
+      <>
+        <EditableTextarea
+          path={path}
+          className={className}
+          placeholder={placeholder}
+          rows={rows}
+        />
+        <FieldLeafAttention path={path} kind="scalar" />
+      </>
     );
   }
   const value = str(read(mode.data, path));
@@ -393,12 +433,15 @@ export function FieldChips({
 }: FieldChipsProps) {
   if (mode.editable) {
     return (
-      <KeywordChips
-        path={path}
-        placeholder={placeholder}
-        size={size}
-        className={className}
-      />
+      <>
+        <KeywordChips
+          path={path}
+          placeholder={placeholder}
+          size={size}
+          className={className}
+        />
+        <FieldLeafAttention path={path} kind="array" />
+      </>
     );
   }
   // Blank chips are dropped BEFORE the join.

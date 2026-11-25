@@ -1134,6 +1134,27 @@ describe('buildDynamicTips — the criteria that had only generic advice', () =>
     expect(html).toContain('Senior Frontend Engineer');
   });
 
+  it('Role Fit names the trimmed role family when the JD title is empty', () => {
+    const breakdown = makeBreakdown({
+      criteriaScores: { 'Role Fit': 40 }
+    });
+    const resume = makeResume({
+      sections: {
+        basics: {
+          ...makeResume().sections.basics,
+          label: 'Senior Frontend Engineer'
+        }
+      }
+    });
+    const tips = buildDynamicTips(
+      breakdown,
+      resume,
+      makeJob({ title: '  ', roleFamily: '  Staff Backend Engineer  ' })
+    );
+
+    expect(renderTip(tips['Role Fit']!)).toContain('Staff Backend Engineer');
+  });
+
   it('Role Fit says so when the resume has no headline at all', () => {
     const breakdown = makeBreakdown({ criteriaScores: { 'Role Fit': 40 } });
     const resume = makeResume({
@@ -1163,7 +1184,7 @@ describe('buildDynamicTips — the criteria that had only generic advice', () =>
         projects: [],
         awards: [
           {
-            title: 'Engineer of the Year',
+            title: '',
             awarder: 'Acme',
             date: '2024-01-01',
             summary: ''

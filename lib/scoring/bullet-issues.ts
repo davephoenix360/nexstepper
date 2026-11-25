@@ -137,10 +137,10 @@ export function buildBulletIssues(
 }
 
 /** One issue per path, regardless of how many criteria flagged it. */
-export function groupIssuesByPath(
-  issues: BulletIssue[]
-): Map<string, BulletIssue[]> {
-  const grouped = new Map<string, BulletIssue[]>();
+export function groupIssuesByPath<TIssue extends { path: string }>(
+  issues: readonly TIssue[]
+): Map<string, TIssue[]> {
+  const grouped = new Map<string, TIssue[]>();
   for (const issue of issues) {
     const existing = grouped.get(issue.path);
     if (existing) existing.push(issue);
@@ -150,9 +150,9 @@ export function groupIssuesByPath(
 }
 
 /** The first measured issue for a criterion, for scorecard anchoring. */
-export function firstIssueForCriterion(
-  issues: BulletIssue[],
-  criterion: BulletIssueCriterion
-): BulletIssue | null {
+export function firstIssueForCriterion<TIssue extends { criterion: string }>(
+  issues: readonly TIssue[],
+  criterion: string
+): TIssue | null {
   return issues.find((issue) => issue.criterion === criterion) ?? null;
 }

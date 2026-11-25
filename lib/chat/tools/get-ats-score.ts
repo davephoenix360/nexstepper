@@ -146,7 +146,7 @@ export async function executeGetAtsScore(
       await recordScoreSnapshot(resumeId, userId, {
         matchScore: breakdown.overallScore,
         matchBreakdown: maybeAppendSkillGapEntry(
-          buildMatchBreakdown(breakdown, data),
+          buildMatchBreakdown(breakdown, data, data.jobContext),
           breakdown
         ),
         dynamicTips: tips,

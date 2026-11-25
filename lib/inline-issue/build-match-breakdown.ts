@@ -16,9 +16,11 @@
  * This module produces that array from a `ScoreBreakdown`
  * (lib/scoring) so the server can persist it in lock-step with the
  * score it just computed. We emit ONE entry per scored sub-dimension
- * (7 today), pointing at the dimension's most-relevant leaf. For the
- * bullet criteria the leaf comes from `buildBulletIssues()`, the same
- * structured source as the attention icons and the tooltip counts.
+ * (7 today), pointing at the dimension's most-relevant leaf. When the
+ * caller supplies the resume and job, every inline-addressable target
+ * comes from `buildMeasuredIssues()` — the exact same resolver that puts
+ * the icons beside the leaves. The scorecard's Tip event and the icon's
+ * Scout handoff therefore cannot anchor to different fields.
  *
  * Computing this server-side means every writer produces the same
  * shape. The client falls back to `defaultPathForCriterion` only when
@@ -35,7 +37,8 @@ import {
   buildBulletIssues,
   firstIssueForCriterion
 } from '@/lib/scoring/bullet-issues';
-import type { ResumeData } from '@/lib/resume-schema';
+import type { JobPosting, ResumeData } from '@/lib/resume-schema';
+import { buildMeasuredIssues } from '@/lib/scoring/measured-issues';
 import type { MatchBreakdown, SubCriterionKeyForBreakdown } from '@/lib/db/queries';
 import type { SubCriterionKey, TipKind } from '@/lib/inline-issue/types';
 
@@ -117,8 +120,9 @@ function tipKindFor(criterion: SubCriterionKey): TipKind {
  * checks for null, but a future caller might not).
  *
  * The `path` defaults to the inline-issue surface's standard
- * heuristic (`defaultPathForCriterion`). Bullet criteria override it
- * with the exact path from `buildBulletIssues()` so the anchor and the
+ * heuristic (`defaultPathForCriterion`). When a resume and job are
+ * supplied, a measured issue for that criterion overrides it with the
+ * exact path from `buildMeasuredIssues()`, so the anchor and the
  * attention icon agree on the same measured leaf.
  */
 export function buildMatchBreakdown(
@@ -137,7 +141,13 @@ export function buildMatchBreakdown(
    * positionally to the flattened work-bullet list, and
    * `collectHighlightEntries` keeps that list's coordinates.
    */
-  resume?: ResumeData | null
+  resume?: ResumeData | null,
+  /**
+   * The attached job posting, when the caller has it. Tailoring, Role
+   * Fit and skill-gap targets are only honest when the JD is present;
+   * without it the row keeps its default scroll anchor.
+   */
+  job?: JobPosting | null
 ): MatchBreakdown {
   if (!breakdown) return [];
   const scores = breakdown.dimensionScores;
@@ -154,7 +164,9 @@ export function buildMatchBreakdown(
   // The path that addresses a bullet the advice names — for the Impact
   // dimension, the first bullet Jev judged below the "accomplishment
   // with a result" bar (the same < 1.5 threshold the tip uses, so the
-  // Tip anchor lands on a bullet the tip lists).
+  // Tip anchor lands on a bullet the tip lists). Bullets keep their
+  // existing positional resolver; every other inline-addressable leaf
+  // comes from the measured resolver below.
   const weakBulletPath = !resume
     ? null
     : firstIssueForCriterion(
@@ -162,14 +174,25 @@ export function buildMatchBreakdown(
         'Accomplishment Focus'
       )?.path ?? null;
 
+  // One resolver for the icons and the scroll anchors. Without a resume
+  // (or with a snapshot that has no measured leaf issue) the rows keep
+  // their historical defaults, so legacy snapshots still anchor.
+  const measuredIssues = resume
+    ? buildMeasuredIssues(breakdown, resume, job ?? null)
+    : [];
+
   const rows: MatchBreakdown = [];
   for (const [label, score] of dimPairs) {
     const criterion = DIM_TO_CRITERION[label];
     if (!criterion) continue; // safety — shouldn't happen
+    const measuredPath =
+      measuredIssues.find(
+        (issue) => (issue.criterion as string) === (criterion as string)
+      )?.path ?? null;
     const path =
       criterion === 'Accomplishment Focus' && weakBulletPath
         ? weakBulletPath
-        : defaultPathForCriterion(criterion);
+        : measuredPath ?? defaultPathForCriterion(criterion);
     // Sanity: only emit rows whose paths resolve to a real
     // section. An unknown path would produce a Tip event the editor
     // cannot anchor — better to skip.

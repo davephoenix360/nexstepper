@@ -40,11 +40,25 @@
 import type { ReactNode } from 'react';
 import type { JobPosting, ResumeData } from '@/lib/resume-schema';
 import type { ScoreBreakdown } from './score';
-import { SOFT_SKILLS, SOFT_SKILL_VARIANTS, STOP_WORDS, WEAK_VERBS } from './dictionaries';
+import { SOFT_SKILLS, SOFT_SKILL_VARIANTS, WEAK_VERBS } from './dictionaries';
 import { jobTokensWithoutStopWords as sharedJobTokensWithoutStopWords } from './jd-tokens';
 import { flattenResumeText } from './similarity';
 import { resumeDataToScoreable } from './resume-adapter';
 import { buildBulletIssues } from './bullet-issues';
+import {
+  hasSubstantiveUniqueValue,
+  isMeasuredCriterion,
+  ISSUE_THRESHOLDS,
+  missingTitleKeywords,
+  roleFitTargetTitle,
+  tokenizeLight as sharedTokenizeLight
+} from './issue-metrics';
+
+/** Kept exported for existing tip tests; the implementation lives in the
+ * shared issue metrics so the tip and the inline resolver tokenize alike. */
+export function tokenizeLight(text: string): string[] {
+  return sharedTokenizeLight(text);
+}
 
 // ---------------------------------------------------------------------------
 // Static fallback tips — always present, plain strings.
@@ -350,14 +364,16 @@ export function buildDynamicTips(
   const summary = resume.sections.basics.summary ?? '';
   const title = job?.title ?? '';
   if (title && summary) {
-    const titleKeywords = Array.from(new Set(titleTokens(title)))
-      .filter((t) => !summary.toLowerCase().includes(t))
+    // One miss list feeds the scorecard's advice and the summary's inline
+    // issue icon. It used to be recomputed here, so a threshold change in
+    // one surface could leave them naming different words.
+    const titleKeywords = missingTitleKeywords(title, summary)
       .slice(0, MAX_TITLE_KEYWORDS_IN_TIP);
     // The threshold used to be 30 — so a summary at 45 (plainly
     // improvable) got the generic static tip instead of this one. The
     // advice is actionable whenever there ARE title keywords missing,
     // which is what the condition below asks.
-    if (tailoringScore < 80 && titleKeywords.length > 0) {
+    if (tailoringScore < ISSUE_THRESHOLDS.tailoring && titleKeywords.length > 0) {
       out['Tailoring'] = (
         <>
           Your summary is <strong>{Math.round(tailoringScore)}%</strong>{' '}
@@ -371,14 +387,20 @@ export function buildDynamicTips(
 
   // Role Fit — the static tip said "make sure your resume's titles and
   // summary match the job title", which tells the candidate nothing.
-  // It can say WHICH title the JD wants and what the candidate's own
-  // headline currently says.
+  // It can say WHICH target the measurement compared and what the
+  // candidate's own headline currently says. The target is the same
+  // `title || roleFamily` value the scorer used, not Tailoring's title.
   const roleFitScore = breakdown.criteriaScores['Role Fit'];
-  if (job && title && roleFitScore < 70) {
+  const roleFitTarget = roleFitTargetTitle(job);
+  if (
+    roleFitTarget &&
+    isMeasuredCriterion(breakdown, 'Role Fit') &&
+    roleFitScore < ISSUE_THRESHOLDS.roleFit
+  ) {
     const label = (resume.sections.basics.label ?? '').trim();
     out['Role Fit'] = (
       <>
-        This role asks for <strong>{title}</strong>.{' '}
+        This role asks for <strong>{roleFitTarget}</strong>.{' '}
         {label ? (
           <>
             Your headline reads <strong>{label}</strong>.
@@ -396,7 +418,7 @@ export function buildDynamicTips(
   // category. This says whether the resume has ANY of the things the
   // criterion looks for, and which one is missing.
   const uniqueValueScore = breakdown.criteriaScores['Unique Value'];
-  if (uniqueValueScore < 100) {
+  if (uniqueValueScore < ISSUE_THRESHOLDS.uniqueValue && !hasSubstantiveUniqueValue(resume)) {
     const projectCount = (resume.sections.projects ?? []).length;
     const awardCount = (resume.sections.awards ?? []).length;
     const publicationCount = (resume.sections.publications ?? []).length;
@@ -418,10 +440,18 @@ export function buildDynamicTips(
           outcome is the strongest &quot;more than the description&quot; signal.
         </>
       );
+    } else {
+      out['Unique Value'] = (
+        <>
+          Your <strong>projects, awards or publications</strong> are only titles —
+          add what you built or achieved, and who used it, so they count as
+          evidence rather than placeholders.
+        </>
+      );
     }
   }
 
-  // 'Unique Value' is binary — the static tip covers it.
+  // Unique Value has no further advice once one substantive item exists.
 
   if (SOFT_SKILLS.length > 0) {
     const haystack = resumeText.toLowerCase();
@@ -576,18 +606,6 @@ export function collectHighlights(resume: ResumeData): string[] {
 }
 
 /**
- * Cheap tokenization for tips. Same lowercase + `\W+` split + length
- * filter as `ats-matching.ts > tokensFromText`. Not used by the
- * scoring engine itself — just close enough for human-facing advice.
- */
-export function tokenizeLight(text: string): string[] {
-  return text
-    .toLowerCase()
-    .split(/\W+/)
-    .filter((t) => t.length >= 2);
-}
-
-/**
  * v2 Intent Coverage dynamic tip — surfaces the per-priority miss
  * list with priority-bolded skill names. Reads like:
  *
@@ -697,10 +715,6 @@ function pluralize(count: number, singular: string, plural: string): string {
  */
 function jobTokensWithoutStopWords(job: JobPosting): string[] {
   return sharedJobTokensWithoutStopWords(job);
-}
-
-function titleTokens(title: string): string[] {
-  return tokenizeLight(title).filter((t) => !STOP_WORDS.has(t));
 }
 
 /**

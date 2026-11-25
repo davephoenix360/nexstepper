@@ -75,7 +75,7 @@ export async function recomputeVariantScore(
   const breakdown = await scoreResumeHybridFromEnvelope(data, job);
   const tips = buildDynamicTips(breakdown, data, job);
   const matchBreakdown = maybeAppendSkillGapEntry(
-    buildMatchBreakdown(breakdown, data),
+    buildMatchBreakdown(breakdown, data, job),
     breakdown
   );
 

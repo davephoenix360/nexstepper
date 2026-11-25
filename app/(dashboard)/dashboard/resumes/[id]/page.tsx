@@ -27,7 +27,7 @@ import { ChatHandoffProvider } from '@/components/chat/chat-handoff-provider';
 import { VariantIssuesProvider } from '@/components/editable/variant-issues-context';
 import { AUTO_TAILOR_PROMPT } from '@/lib/chat/suggested-prompts';
 import type { ScoreBreakdown } from '@/lib/scoring';
-import { buildBulletIssues } from '@/lib/scoring/bullet-issues';
+import { buildMeasuredIssues } from '@/lib/scoring/measured-issues';
 import { resolveVariantScore } from '@/lib/variant-score';
 import { buildDynamicTips } from '@/lib/scoring/tips';
 import { isProEffective, type PlanId } from '@/lib/billing';
@@ -168,7 +168,9 @@ export default async function ResumeEditorPage({
   // attention icons in the editor. A recompute refreshes this on the
   // server, so the provider must derive from the new prop rather than
   // snapshot it on mount.
-  const bulletIssues = breakdown ? buildBulletIssues(breakdown, data) : [];
+  const measuredIssues = breakdown
+    ? buildMeasuredIssues(breakdown, data, data.jobContext ?? null)
+    : [];
 
   // The persisted per-leaf breakdown, so the inline-issue surface has
   // authoritative paths on FIRST render (no need to wait for the user to
@@ -245,7 +247,7 @@ export default async function ResumeEditorPage({
         }
       >
         <div className="min-w-0 flex-1">
-          <VariantIssuesProvider issues={bulletIssues}>
+          <VariantIssuesProvider issues={measuredIssues}>
             <EditableResume
               resumeId={resume.id}
               initialData={data}

@@ -61,9 +61,12 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy
 } from '@dnd-kit/sortable';
-import { useFieldArray, useFormContext } from 'react-hook-form';
+import { useFieldArray, useFormContext, useWatch } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
+import { MeasuredIssueAttention } from '@/components/editable/measured-issue-attention';
+import { useMeasuredIssues } from '@/components/editable/variant-issues-context';
+import { serializeLeafArray } from '@/lib/scoring/issue-metrics';
 import { SortableRow } from './sortable-row';
 
 export interface EditableSectionProps<T> {
@@ -105,6 +108,22 @@ function EditableSectionInner<T>({
     control,
     name: path
   });
+
+  // Section-level issues (currently Unique Value → sections.projects) live
+  // beside the "+ Add" affordance. Watching the array keeps the marker honest
+  // after a local add: the persisted measurement describes the old array, so
+  // the icon disappears until a fresh score arrives.
+  const sectionIssues = useMeasuredIssues(path);
+  const watchedSection = useWatch({ control, name: path as never });
+  const sectionAttention = (
+    <MeasuredIssueAttention
+      path={path}
+      issues={sectionIssues}
+      freshnessValue={serializeLeafArray(
+        Array.isArray(watchedSection) ? watchedSection : []
+      )}
+    />
+  );
 
   // Strip a leading "+ " / "Add " / "add " from addLabel so we can
   // reuse the noun as an aria-label suffix:
@@ -224,7 +243,10 @@ function EditableSectionInner<T>({
     return (
       <div className="space-y-[var(--resume-item-gap)]">
         {rows}
-        {addButton}
+        <div className="flex items-center gap-1">
+          {sectionAttention}
+          {addButton}
+        </div>
       </div>
     );
   }
@@ -243,7 +265,10 @@ function EditableSectionInner<T>({
       <SortableContext items={itemIds} strategy={verticalListSortingStrategy}>
         <div className="space-y-[var(--resume-item-gap)]">
           {rows}
-          {addButton}
+          <div className="flex items-center gap-1">
+            {sectionAttention}
+            {addButton}
+          </div>
         </div>
         {/* DragOverlay ghost. Renders the active row's children at
             a higher z-index so the user sees what they're dragging
