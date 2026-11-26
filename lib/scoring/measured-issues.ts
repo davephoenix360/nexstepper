@@ -205,7 +205,12 @@ export function buildMeasuredIssues(
       reason: `${sourceCopy}: ${skills.missing.slice(0, 3).join(', ')}.`,
       fix:
         'Add only skills you can evidence. If you do not have one, ask for the missing fact instead of inventing it.',
-      currentText: serializeLeafArray(resume.sections.skills ?? []),
+      // The editor binds this path to the FIRST category's keywords array
+      // (`sections.skills.0.keywords`), and FieldLeafAttention watches that
+      // same leaf. Serializing all of `sections.skills` here makes the
+      // freshness check compare two different shapes, so the icon silently
+      // never renders on a real resume. Keep both sides on the one leaf.
+      currentText: serializeLeafArray(resume.sections.skills?.[0]?.keywords ?? []),
       operation: {
         field: 'addSkills',
         missingKeywords: skills.missing

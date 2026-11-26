@@ -22,8 +22,10 @@ missing fact rather than invent a skill, project or metric.
 
 ## Roadmap status
 
-- **Now** — 🟡 Phase two is implemented on `feat/measured-inline-ats-issues`
-  and is ready to commit / open a PR. Phase one (inline bullet issues and the
+- **Now** — 🟡 Phase two is committed locally on
+  `feat/measured-inline-ats-issues` and has been smoke-tested in a real
+  browser. It is **not pushed and has no PR** — promotion is a deliberate
+  follow-up, not part of this batch. Phase one (inline bullet issues and the
   Scout handoff) is merged as PR #227 at `9c4843d`; the staged Free chat
   routing that kept the handoff usable on Free is merged as PR #228 at
   `d0e2056`.
@@ -142,7 +144,7 @@ only after a successful tool result, with source-less
   The interaction suite rendered all six editable templates, asserted every
   emitted path exists, checked sibling placement and no-read-only behavior,
   and verified that editing each leaf hides its icon.
-- `pnpm test:count` on 2026-11-25: **2658 tests across 205 files**
+- `pnpm test:count` on 2026-11-25: **2662 cases across 205 files**
   (2658 passed, 4 skipped, 0 failed). Re-run with `pnpm test:count`; do not
   carry the number forward by hand.
 - `pnpm lint`: 0 errors; the known React Compiler / unused-symbol warning
@@ -151,18 +153,49 @@ only after a successful tool result, with source-less
 - `pnpm build`: green, with all routes produced. No new dynamic route,
   tracing include or Serverless Function was introduced.
 
-Manual smoke remains owed before promotion to a release note: open a scored
-variant with known weak leaves, hover/focus each icon, click each kind and
-confirm Scout proposes the surgical edit, edit a leaf and confirm the icon
-hides until Recompute, then print and share the same resume and confirm no
-icons appear.
+Live browser smoke ran through Chrome DevTools Protocol against the local
+dev server and the seeded demo account (no new dependency, no committed
+harness):
+
+- The real Cartwheel variant exposed issue markers for the summary, three
+  bullets and the first skills category. Every marker had a real hover and
+  keyboard-focus tooltip — bullet: *"ATS issue on this bullet"*; summary and
+  skills: *"ATS issue on this section"* — followed by the measured reason and
+  *"Click to ask Scout to improve it."*
+- Clicking the bullet, summary and skills icons each produced exactly **one**
+  `POST /api/chat` and **no** non-chat API request. The one bounded prompt was
+  1,720 / 1,696 / 1,611 characters respectively, carried the exact dotted
+  path, named the single permitted `editResume` operation, contained
+  `Do NOT call getAtsScore`, and told Scout to ask for a missing fact instead
+  of inventing one. Scout applied the summary edit; on skills it correctly
+  asked for the missing facts rather than inventing skills.
+- Editing a leaf hid its marker until a fresh score arrived
+  (`SUMMARY_MARKER_BEFORE_AFTER_EDIT {"before":true,"after":false}`). The
+  first skills pass exposed a real freshness bug — the snapshot stored the
+  first skills category's keywords while the attention component watched all
+  of `sections.skills` — which is fixed by serializing that same leaf on both
+  sides. After restoring the canonical Cartwheel summary and pressing
+  Recompute, both icons returned (`{"summary":true,"skills":true}`).
+- The marker is editor-only in a real browser: computed print style was
+  `{"display":"none","visibility":"visible"}`, and the preview and public
+  share routes contained no issue markers.
+- Headline and Unique Value were not emitted by any durable dev-DB variant,
+  so a disposable local QA variant was created from the Cartwheel resume with
+  a mismatched headline and no substantive project/award/publication. After a
+  hybrid Recompute (`Role fit 67`, `Unique Value 0`), both icons appeared.
+  Their real hover/focus tooltips named the exact role mismatch and the
+  missing substantive work, and each click produced exactly one chat POST —
+  headline 1,511 characters with `sections.basics.label` + `setBasics`,
+  projects 1,731 characters with `sections.projects` + `addProject`; both
+  carried the no-`getAtsScore` and ask-for-facts rules. The QA variant was
+  deleted afterwards; no durable demo data was changed.
 
 ## Action items
 
-1. Commit only the phase-two files with the plan footer; leave
-   `docs/plans/free-chat-pro-turns-then-fallback.md` untracked.
-2. Push `feat/measured-inline-ats-issues`, open a PR linking the plan and this
-   memo, and keep Vercel preview + CI green.
-3. Run the manual smoke list above on the preview, across all six templates.
-4. Decide the broader feature name separately; do not fold it into this PR.
-5. After merge, tick the plan's acceptance criteria and add the release note.
+1. Keep `docs/plans/free-chat-pro-turns-then-fallback.md` untracked and
+   excluded from promotion.
+2. When asked, push `feat/measured-inline-ats-issues` and open a PR linking
+   the plan and this memo. CodeRabbit review is blocked until its CLI auth is
+   restored.
+3. Decide the broader feature name separately; do not fold it into this PR.
+4. After merge, tick the plan's acceptance criteria and add the release note.

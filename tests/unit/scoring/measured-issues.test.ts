@@ -300,7 +300,7 @@ describe('buildMeasuredIssues', () => {
       reason: 'Jev measured these requirements as unevidenced: Kafka.',
       fix:
         'Add only skills you can evidence. If you do not have one, ask for the missing fact instead of inventing it.',
-      currentText: serializeLeafArray(resume.sections.skills),
+      currentText: serializeLeafArray(resume.sections.skills[0]?.keywords ?? []),
       operation: { field: 'addSkills', missingKeywords: ['Kafka'] },
       context: { kind: 'skills', source: 'jev', missing: ['Kafka'] }
     });
