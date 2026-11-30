@@ -35,10 +35,18 @@ import { resolve } from 'node:path';
 import { templateRegistry } from '@/components/resume-templates';
 
 import { buildMeasurableResume } from '@/app/dev/design-lab/measure/content';
-import { estimateResumeLength, formatPageEstimate, settingsProfile } from '@/lib/chat/page-fit';
+import {
+  estimateResumeLength,
+  formatPageEstimate,
+  settingsProfile,
+  PAGE_FIT_LAYOUTS
+} from '@/lib/chat/page-fit';
 import { PAGE_FIT_FORMULAS, ROLES_THAT_FIT } from '@/lib/chat/page-fit.generated';
 import { SECTION_SPACE_DATA } from '@/lib/chat/section-space.generated';
-import type { PrintSettings } from '@/lib/print-settings';
+import {
+  DEFAULT_PRINT_SETTINGS,
+  type PrintSettings
+} from '@/lib/print-settings';
 
 const fixture = JSON.parse(
   readFileSync(resolve('tests/fixtures/measured-page-counts.json'), 'utf8')
@@ -47,29 +55,12 @@ const fixture = JSON.parse(
   pages: Record<string, number>;
 };
 
-const SETTINGS_BY_PRESET: Record<string, PrintSettings> = {
-  standard: {
-    margin: 'standard',
-    lineHeight: 'standard',
-    fontSize: 'standard',
-    sectionSpacing: 'standard',
-    itemSpacing: 'standard'
-  },
-  compact: {
-    margin: 'compact',
-    lineHeight: 'compact',
-    fontSize: 'standard',
-    sectionSpacing: 'compact',
-    itemSpacing: 'compact'
-  },
-  tightest: {
-    margin: 'compact',
-    lineHeight: 'compact',
-    fontSize: 'small',
-    sectionSpacing: 'compact',
-    itemSpacing: 'compact'
-  }
-};
+const SETTINGS_BY_PRESET: Record<string, PrintSettings> = Object.fromEntries(
+  Object.entries(PAGE_FIT_LAYOUTS).map(([key, layout]) => [
+    key,
+    { ...DEFAULT_PRINT_SETTINGS, ...layout }
+  ])
+);
 
 function realPages(
   template: string,
@@ -179,11 +170,12 @@ describe('settingsProfile — maps real settings onto a measured preset', () => 
   it('rounds an unmeasured combination to the nearest preset', () => {
     expect(
       settingsProfile({
-        margin: 'standard',
-        lineHeight: 'compact',
-        fontSize: 'standard',
-        sectionSpacing: 'compact',
-        itemSpacing: 'compact'
+        ...DEFAULT_PRINT_SETTINGS,
+        margin: 0.75,
+        lineHeight: 1.2,
+        fontSize: 11,
+        sectionSpacing: 0.75,
+        itemSpacing: 0.5
       })
     ).toBe('compact');
   });
@@ -192,7 +184,7 @@ describe('settingsProfile — maps real settings onto a measured preset', () => 
     expect(
       settingsProfile({
         ...SETTINGS_BY_PRESET.standard,
-        margin: 'generous'
+        margin: 1
       })
     ).toBe('standard');
   });
@@ -501,11 +493,12 @@ describe('formatPageEstimate — what the model actually receives', () => {
       estimateResumeLength(
         data,
         {
-          margin: 'standard',
-          lineHeight: 'compact',
-          fontSize: 'standard',
-          sectionSpacing: 'compact',
-          itemSpacing: 'compact'
+          ...DEFAULT_PRINT_SETTINGS,
+          margin: 0.75,
+          lineHeight: 1.2,
+          fontSize: 11,
+          sectionSpacing: 0.75,
+          itemSpacing: 0.5
         },
         []
       )!
@@ -522,11 +515,12 @@ describe('formatPageEstimate — what the model actually receives', () => {
       estimateResumeLength(
         data,
         {
-          margin: 'generous',
-          lineHeight: 'relaxed',
-          fontSize: 'large',
-          sectionSpacing: 'relaxed',
-          itemSpacing: 'relaxed'
+          ...DEFAULT_PRINT_SETTINGS,
+          margin: 1,
+          lineHeight: 1.6,
+          fontSize: 12,
+          sectionSpacing: 2,
+          itemSpacing: 1.375
         },
         []
       )!

@@ -172,16 +172,16 @@ function ClassicWithForm({
   return (
     <article
       className={cn(
-        "mx-auto w-full max-w-[8.5in] bg-white text-zinc-900 shadow-lg ring-1 ring-zinc-200/60 print:max-w-none print:shadow-none print:ring-0",
+        "mx-auto w-full max-w-[var(--resume-paper-width)] bg-white text-zinc-900 shadow-lg ring-1 ring-zinc-200/60 print:max-w-none print:shadow-none print:ring-0",
         "font-[Inter,sans-serif] text-[11pt] leading-[1.45] text-zinc-800",
       )}
       data-template="classic"
     >
-      <div className="space-y-[var(--resume-section-spacing)] px-12 py-10 print:px-0 print:py-0">
+      <div className="space-y-[var(--resume-section-spacing)] px-[var(--resume-margin)] py-[var(--resume-margin)] print:px-0 print:py-0">
         {showHeader && (
           <header
             className={cn(
-              "mb-6 border-b border-zinc-300 pb-4",
+              "mb-[var(--resume-header-gap)] border-b border-zinc-300 pb-4",
               printHiddenIf(
                 !isSet(b.name) &&
                   !isSet(b.label) &&
@@ -316,7 +316,7 @@ function ClassicWithForm({
             {sections.work.map((w, i) => (
               <div
                 key={`work-${i}`}
-                className="group/work-entry mb-4 last:mb-0"
+                className="group/work-entry mb-[var(--resume-item-gap-wide)] last:mb-0"
               >
                 <div className="flex items-baseline justify-between gap-3 print:break-inside-avoid">
                   {editable ? (
@@ -375,12 +375,12 @@ function ClassicWithForm({
                   )
                 )}
                 {editable ? (
-                  <div className="mt-2">
+                  <div className="mt-[var(--resume-entry-gap)]">
                     <WorkPositionsNested workIndex={i} />
                   </div>
                 ) : (
                   has(w.positions) && (
-                    <div className="mt-2 space-y-[var(--resume-item-gap)]">
+                    <div className="mt-[var(--resume-entry-gap)] space-y-[var(--resume-item-gap)]">
                       {w.positions.map((p, j) => (
                         <div key={`work-${i}-pos-${j}`}>
                           <div className="flex items-baseline justify-between gap-3">
@@ -390,7 +390,7 @@ function ClassicWithForm({
                             <DateRange start={p.startDate} end={p.endDate} />
                           </div>
                           {has(p.highlights) && (
-                            <ul className="mt-1 list-disc space-y-0.5 pl-5 text-[11pt] marker:text-zinc-400">
+                            <ul className="mt-[var(--resume-entry-gap)] list-disc space-y-[var(--resume-bullet-gap)] pl-5 text-[11pt] marker:text-zinc-400">
                               {p.highlights.map((h, k) => (
                                 <li key={`work-${i}-pos-${j}-h-${k}`}>{h}</li>
                               ))}
@@ -422,7 +422,7 @@ function ClassicWithForm({
                 {sections.projects.map((p, i) => (
                   <div
                     key={`proj-${i}`}
-                    className="mb-3 last:mb-0"
+                    className="mb-[var(--resume-item-gap)] last:mb-0"
                   >
                     <div className="flex items-baseline justify-between gap-3 print:break-inside-avoid">
                       <h3 className="text-[12pt] font-semibold text-zinc-900">
@@ -436,7 +436,7 @@ function ClassicWithForm({
                       </p>
                     )}
                     {has(p.highlights) && (
-                      <ul className="mt-1 list-disc space-y-0.5 pl-5 text-[11pt] marker:text-zinc-400">
+                      <ul className="mt-[var(--resume-entry-gap)] list-disc space-y-[var(--resume-bullet-gap)] pl-5 text-[11pt] marker:text-zinc-400">
                         {p.highlights.map((h, k) => (
                           <li key={`proj-${i}-h-${k}`}>{h}</li>
                         ))}
@@ -503,7 +503,7 @@ function ClassicWithForm({
                 {sections.education.map((e, i) => (
                   <div
                     key={`edu-${i}`}
-                    className="mb-3 last:mb-0"
+                    className="mb-[var(--resume-item-gap)] last:mb-0"
                   >
                     <div className="flex items-baseline justify-between gap-3 print:break-inside-avoid">
                       <h3 className="text-[12pt] font-semibold text-zinc-900">
@@ -550,7 +550,7 @@ function ClassicWithForm({
                 {sections.volunteer.map((v, i) => (
                   <div
                     key={`vol-${i}`}
-                    className="mb-3 last:mb-0"
+                    className="mb-[var(--resume-item-gap)] last:mb-0"
                   >
                     <div className="flex items-baseline justify-between gap-3 print:break-inside-avoid">
                       <h3 className="text-[12pt] font-semibold text-zinc-900">
@@ -566,7 +566,7 @@ function ClassicWithForm({
                       </p>
                     )}
                     {has(v.highlights) && (
-                      <ul className="mt-1 list-disc space-y-0.5 pl-5 text-[11pt] marker:text-zinc-400">
+                      <ul className="mt-[var(--resume-entry-gap)] list-disc space-y-[var(--resume-bullet-gap)] pl-5 text-[11pt] marker:text-zinc-400">
                         {v.highlights.map((h, k) => (
                           <li key={`vol-${i}-h-${k}`}>{h}</li>
                         ))}
@@ -594,7 +594,7 @@ function ClassicWithForm({
                 {sections.awards.map((a, i) => (
                   <div
                     key={`award-${i}`}
-                    className="mb-2 last:mb-0 text-[11pt] print:break-inside-avoid"
+                    className="mb-[var(--resume-item-gap-tight)] last:mb-0 text-[11pt] print:break-inside-avoid"
                   >
                     <div className="flex items-baseline justify-between gap-3">
                       <span className="font-semibold text-zinc-900">
@@ -634,7 +634,7 @@ function ClassicWithForm({
                 {sections.certificates.map((c, i) => (
                   <div
                     key={`cert-${i}`}
-                    className="mb-2 last:mb-0 text-[11pt] print:break-inside-avoid"
+                    className="mb-[var(--resume-item-gap-tight)] last:mb-0 text-[11pt] print:break-inside-avoid"
                   >
                     <div className="flex items-baseline justify-between gap-3">
                       <span className="font-semibold text-zinc-900">
@@ -671,7 +671,7 @@ function ClassicWithForm({
                 {sections.publications.map((p, i) => (
                   <div
                     key={`pub-${i}`}
-                    className="mb-2 last:mb-0 text-[11pt] print:break-inside-avoid"
+                    className="mb-[var(--resume-item-gap-tight)] last:mb-0 text-[11pt] print:break-inside-avoid"
                   >
                     <div className="flex items-baseline justify-between gap-3">
                       <span className="font-semibold text-zinc-900">
@@ -765,7 +765,7 @@ function ClassicWithForm({
                 {sections.references.map((r, i) => (
                   <div
                     key={`ref-${i}`}
-                    className="mb-2 last:mb-0 text-[11pt] print:break-inside-avoid"
+                    className="mb-[var(--resume-item-gap-tight)] last:mb-0 text-[11pt] print:break-inside-avoid"
                   >
                     {isSet(r.name) && (
                       <p className="font-semibold text-zinc-900">{r.name}</p>
@@ -834,13 +834,12 @@ function Section({
     editable: true,
   });
   const sectionClassName = cn(
-    "mb-5 last:mb-0",
     className,
     sectionSlug && hidden && "print:hidden opacity-60"
   );
   return (
     <section className={sectionClassName}>
-      <div className="mb-2 flex items-center justify-between gap-2 border-b border-zinc-300 pb-0.5">
+      <div className="mb-[var(--resume-heading-gap)] flex items-center justify-between gap-2 border-b border-zinc-300 pb-0.5">
         <h2
           id={id}
           className="text-[10pt] font-semibold uppercase tracking-[0.12em] text-zinc-700 print:break-after-avoid"
@@ -1949,7 +1948,7 @@ function WorkPositionsNested({ workIndex }: { workIndex: number }) {
               <X className="size-3" />
             </button>
           </div>
-          <div className="mt-1">
+          <div className="mt-[var(--resume-entry-gap)]">
             <BulletList
               path={`sections.work.${workIndex}.positions.${j}.highlights`}
               placeholder="Highlight (1–2 lines)"

@@ -105,14 +105,13 @@ export const CHAT_TOOLS = {
 
   getPrintSettings: {
     description: [
-      'Read the page-layout settings for this resume: margin, line height,',
-      'font size, the spacing between sections, and the spacing between',
-      'entries inside a section.',
+      'Read the page-layout settings for this resume: paper size, margin,',
+      'line height, font size, and the spacing between sections, entries,',
+      'headings and bullets.',
       '',
       'Call this when the user says the resume is the wrong length, looks',
-      'cramped, or looks too sparse — before changing anything. These five',
-      'knobs are how you fit a resume onto fewer pages WITHOUT cutting',
-      'content.'
+      'cramped, or looks too sparse — before changing anything. These knobs',
+      'are how you fit a resume onto fewer pages WITHOUT cutting content.'
     ].join('\n'),
     parameters: getPrintSettingsArgsSchema
   },
@@ -124,11 +123,11 @@ export const CHAT_TOOLS = {
       'Send only the settings you are changing; anything you omit keeps its',
       'current value.',
       '',
-      'Values: margin (compact = 0.5in, standard = 0.75in, generous = 1in),',
-      'lineHeight (compact / standard / relaxed), fontSize (small = 10pt,',
-      'standard = 11pt, large = 12pt), sectionSpacing (compact / standard /',
-      'relaxed) between major sections, itemSpacing (compact / standard /',
-      'relaxed) between entries inside a section.',
+      'Values are numbers on these ranges:',
+      'margin 0.2–1.5 (inches), fontSize 8–14 (pt), lineHeight 1–2,',
+      'sectionSpacing 0–3, itemSpacing 0–2.5, headingGap 0–1.5,',
+      'entryGap 0–1.5, bulletGap 0–0.75, headerGap 0–2 (the last six are',
+      'rem). paperSize is "letter" or "a4".',
       '',
       'Order of operations for "make it fit on one page": cut content first,',
       'then tighten margin and line height. Never cut content you need in',

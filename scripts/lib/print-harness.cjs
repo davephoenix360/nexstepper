@@ -37,7 +37,13 @@ const { execFileSync } = require('node:child_process');
 const PAPER_WIDTH_IN = 8.5;
 const PAPER_HEIGHT_IN = 11;
 
-/** Page margins, in inches, keyed by the `margin` preset. */
+/**
+ * Page margins, in inches, keyed by the `margin` preset.
+ *
+ * The settings are free numbers now, so this is only used by the
+ * legacy query builder; `settingMarginIn()` reads the number straight
+ * off the SETTINGS map.
+ */
 const MARGIN_IN = {
   compact: 0.5,
   standard: 0.75,
@@ -186,25 +192,37 @@ function resolvePlaywright() {
  */
 const SETTINGS = {
   standard: {
-    margin: 'standard',
-    lineHeight: 'standard',
-    fontSize: 'standard',
-    sectionSpacing: 'standard',
-    itemSpacing: 'standard'
+    margin: 0.75,
+    lineHeight: 1.4,
+    fontSize: 11,
+    sectionSpacing: 1.25,
+    itemSpacing: 0.875,
+    headingGap: 0.375,
+    entryGap: 0.2,
+    bulletGap: 0.1,
+    headerGap: 1
   },
   compact: {
-    margin: 'compact',
-    lineHeight: 'compact',
-    fontSize: 'standard',
-    sectionSpacing: 'compact',
-    itemSpacing: 'compact'
+    margin: 0.5,
+    lineHeight: 1.2,
+    fontSize: 11,
+    sectionSpacing: 0.75,
+    itemSpacing: 0.5,
+    headingGap: 0.375,
+    entryGap: 0.2,
+    bulletGap: 0.1,
+    headerGap: 1
   },
   tightest: {
-    margin: 'compact',
-    lineHeight: 'compact',
-    fontSize: 'small',
-    sectionSpacing: 'compact',
-    itemSpacing: 'compact'
+    margin: 0.5,
+    lineHeight: 1.2,
+    fontSize: 10,
+    sectionSpacing: 0.75,
+    itemSpacing: 0.5,
+    headingGap: 0.375,
+    entryGap: 0.2,
+    bulletGap: 0.1,
+    headerGap: 1
   }
 };
 
@@ -213,14 +231,16 @@ function settingsQuery(setting) {
   const s = SETTINGS[setting] ?? SETTINGS.standard;
   return (
     `margin=${s.margin}&lineHeight=${s.lineHeight}&fontSize=${s.fontSize}` +
-    `&sectionSpacing=${s.sectionSpacing}&itemSpacing=${s.itemSpacing}`
+    `&sectionSpacing=${s.sectionSpacing}&itemSpacing=${s.itemSpacing}` +
+    `&headingGap=${s.headingGap}&entryGap=${s.entryGap}` +
+    `&bulletGap=${s.bulletGap}&headerGap=${s.headerGap}`
   );
 }
 
 /** The margin, in inches, for a settings preset. */
 function settingMarginIn(setting) {
   const s = SETTINGS[setting] ?? SETTINGS.standard;
-  return MARGIN_IN[s.margin];
+  return s.margin;
 }
 
 module.exports = {

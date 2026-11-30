@@ -1,6 +1,10 @@
 import { z } from 'zod';
 
 import { PRINTABLE_PART_SLUG_VALUES } from '@/lib/print/print-slugs';
+import {
+  SETTING_KNOBS,
+  type NumericSettingKey
+} from '@/lib/print-settings';
 
 import { TEMPLATE_IDS } from '../templates';
 
@@ -371,13 +375,27 @@ export type EstimatePageCountArgs = z.infer<typeof estimatePageCountArgsSchema>;
  * agent usually wants to change ONE knob ("make it fit on one page")
  * without silently resetting the user's other choices, so a full-object
  * schema would be a trap.
+ *
+ * The numeric bounds are DERIVED from `SETTING_KNOBS` in
+ * lib/print-settings.ts, so the range the agent is told about and the
+ * range the settings module enforces can never disagree.
  */
+const optionalKnob = (key: NumericSettingKey) => {
+  const { min, max } = SETTING_KNOBS[key];
+  return z.number().min(min).max(max).optional();
+};
+
 export const updatePrintSettingsArgsSchema = z.strictObject({
-  margin: z.enum(['compact', 'standard', 'generous']).optional(),
-  lineHeight: z.enum(['compact', 'standard', 'relaxed']).optional(),
-  fontSize: z.enum(['small', 'standard', 'large']).optional(),
-  sectionSpacing: z.enum(['compact', 'standard', 'relaxed']).optional(),
-  itemSpacing: z.enum(['compact', 'standard', 'relaxed']).optional()
+  paperSize: z.enum(['letter', 'a4']).optional(),
+  margin: optionalKnob('margin'),
+  fontSize: optionalKnob('fontSize'),
+  lineHeight: optionalKnob('lineHeight'),
+  sectionSpacing: optionalKnob('sectionSpacing'),
+  itemSpacing: optionalKnob('itemSpacing'),
+  headingGap: optionalKnob('headingGap'),
+  entryGap: optionalKnob('entryGap'),
+  bulletGap: optionalKnob('bulletGap'),
+  headerGap: optionalKnob('headerGap')
 });
 
 export type UpdatePrintSettingsArgs = z.infer<typeof updatePrintSettingsArgsSchema>;

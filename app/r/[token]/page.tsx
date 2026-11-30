@@ -6,6 +6,11 @@ import { getTemplate } from '@/components/resume-templates';
 import { isAcceptedShareToken } from '@/lib/share/token';
 import { trackServer } from '@/lib/posthog/server';
 import { PostHogEvents } from '@/lib/posthog/events';
+import {
+  coercePrintSettings,
+  printSettingsToCssVars
+} from '@/lib/print-settings';
+import { PrintSettingsVars } from '@/components/editable/print-settings-vars';
 
 /**
  * Public, read-only resume view.
@@ -102,6 +107,11 @@ export default async function SharedResumePage({
   // already swallows its own errors.
   void recordShareView(result.resume.id);
 
+  // The owner's print settings, so the shared page prints exactly what
+  // the owner saw in their editor. Falls back to the current defaults
+  // for a resume with no stored settings.
+  const printSettings = coercePrintSettings(result.resume.printSettings);
+
   // Same fire-and-forget pattern for the analytics event. No distinctId
   // — the viewer is anonymous (no auth on the public share route). PostHog
   // will fall back to its session/anonymous id; the analytics property bag
@@ -113,8 +123,37 @@ export default async function SharedResumePage({
 
   return (
     <div className="print-paper min-h-screen bg-zinc-100 py-8 print:bg-white print:py-0 dark:bg-zinc-950">
-      <div className="mx-auto max-w-[8.5in] px-4 print:max-w-none print:px-0">
-        <Template data={result.data} />
+      {/*
+        The paper's width is the template's
+        (`max-w-[var(--resume-paper-width)]`), so the share link shows
+        the page at exactly the width it will print at. `px-4` is only
+        screen breathing room; it is zeroed in print, where the `@page`
+        margin owns the inset.
+      */}
+      <div className="mx-auto w-full px-4 print:max-w-none print:px-0">
+        {/*
+          The owner's print settings are applied here.
+
+          This route used to render the template bare — no
+          `.printable` wrapper, no CSS variables — so a candidate who
+          tightened their resume in the editor sent an employer a link
+          that printed in the OLD layout: the fallback `0.4in` margin,
+          the template's default type, and none of the spacing
+          settings.
+
+          The `.printable` wrapper carries the variables inline, and
+          `PrintSettingsVars` mirrors them onto the root element,
+          which is the only way `@page` can see the margin and the
+          paper size (`@page` resolves custom properties against
+          `:root`, not against a descendant).
+        */}
+        <div
+          className="printable bg-white shadow-sm"
+          style={printSettingsToCssVars(printSettings)}
+        >
+          <PrintSettingsVars vars={printSettingsToCssVars(printSettings)} />
+          <Template data={result.data} />
+        </div>
       </div>
     </div>
   );

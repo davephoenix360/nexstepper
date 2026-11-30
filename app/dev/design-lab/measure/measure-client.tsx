@@ -48,7 +48,7 @@ export function MeasureClient({
   const cssVars = printSettingsToCssVars(coercePrintSettings(settings));
 
   return (
-    <div className="mx-auto max-w-[8.5in] print:max-w-none">
+    <div className="mx-auto max-w-[var(--resume-paper-width)] print:max-w-none">
       <div className="printable bg-white" style={cssVars}>
         <PrintSettingsVars vars={cssVars} />
         <Template data={data} />

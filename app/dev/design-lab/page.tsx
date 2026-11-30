@@ -32,7 +32,12 @@ const PRINT_KEYS = [
   'margin',
   'lineHeight',
   'fontSize',
-  'sectionSpacing'
+  'sectionSpacing',
+  'itemSpacing',
+  'headingGap',
+  'entryGap',
+  'bulletGap',
+  'headerGap'
 ] as const;
 
 type PrintKey = (typeof PRINT_KEYS)[number];
@@ -47,27 +52,25 @@ export default async function DesignLabPage({
   const params = await searchParams;
 
   // Build a complete PrintSettings object so `coercePrintSettings`
-  // (which validates the whole shape with Zod) doesn't reject a
-  // partial and fall back to all-defaults. Every URL key is optional;
-  // anything missing keeps the default. Anything malformed (e.g.
-  // ?margin=huge) still falls back to the default for that one key
-  // when the string fails Zod's enum.
-  const urlValues: Record<PrintKey, string | undefined> = {
-    margin: pickString(params.margin),
-    lineHeight: pickString(params.lineHeight),
-    fontSize: pickString(params.fontSize),
-    sectionSpacing: pickString(params.sectionSpacing)
-  };
-  const initialSettings = coercePrintSettings(
-    PRINT_KEYS.reduce(
-      (acc, key) => {
-        const v = urlValues[key];
-        if (v !== undefined) acc[key] = v;
-        return acc;
-      },
-      { ...DEFAULTS } as Record<PrintKey, string>
-    )
-  );
+  // (which validates each field independently) doesn't fall back to
+  // all-defaults. Every URL key is optional; anything missing keeps
+  // the default.
+  //
+  // The URL carries NUMBERS now. A value that does not parse as a
+  // number is passed through as a STRING, which lets the legacy preset
+  // names (`?margin=compact`) keep working — `coercePrintSettings`
+  // maps them to the number they used to mean.
+  const urlValues: Partial<Record<PrintKey, string | number>> = {};
+  for (const key of PRINT_KEYS) {
+    const raw = pickString(params[key]);
+    if (raw === undefined) continue;
+    const parsed = Number(raw);
+    urlValues[key] = raw !== '' && Number.isFinite(parsed) ? parsed : raw;
+  }
+  const initialSettings = coercePrintSettings({
+    ...DEFAULTS,
+    ...urlValues
+  });
 
   return (
     <div className="min-h-screen bg-zinc-100 text-zinc-900">
@@ -145,11 +148,16 @@ function IntroCard() {
   );
 }
 
-const DEFAULTS: Record<PrintKey, string> = {
+const DEFAULTS: Record<PrintKey, number> = {
   margin: DEFAULT_PRINT_SETTINGS.margin,
   lineHeight: DEFAULT_PRINT_SETTINGS.lineHeight,
   fontSize: DEFAULT_PRINT_SETTINGS.fontSize,
-  sectionSpacing: DEFAULT_PRINT_SETTINGS.sectionSpacing
+  sectionSpacing: DEFAULT_PRINT_SETTINGS.sectionSpacing,
+  itemSpacing: DEFAULT_PRINT_SETTINGS.itemSpacing,
+  headingGap: DEFAULT_PRINT_SETTINGS.headingGap,
+  entryGap: DEFAULT_PRINT_SETTINGS.entryGap,
+  bulletGap: DEFAULT_PRINT_SETTINGS.bulletGap,
+  headerGap: DEFAULT_PRINT_SETTINGS.headerGap
 };
 
 function pickString(v: string | string[] | undefined): string | undefined {

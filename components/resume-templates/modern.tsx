@@ -99,9 +99,9 @@ export function ModernTemplate({
       data-editable={editable || undefined}
       data-max-pages={MODERN_TEMPLATE_META.maxPages}
       data-page-size={MODERN_TEMPLATE_META.pageSize}
-      className="mx-auto w-full max-w-[8.5in] bg-white text-zinc-900 shadow-lg ring-1 ring-zinc-200/60 print:max-w-none print:shadow-none print:ring-0"
+      className="mx-auto w-full max-w-[var(--resume-paper-width)] bg-white text-zinc-900 shadow-lg ring-1 ring-zinc-200/60 print:max-w-none print:shadow-none print:ring-0"
     >
-      <div className="px-12 py-10 print:px-0 print:py-0">
+      <div className="px-[var(--resume-margin)] py-[var(--resume-margin)] print:px-0 print:py-0">
         <ModernHeader mode={mode} accent={accent} />
         <ModernBody mode={mode} />
       </div>
@@ -121,7 +121,7 @@ function ModernHeader({
   accent: string;
 }) {
   return (
-    <header className="mb-6 border-b-2 border-zinc-900 pb-4">
+    <header className="mb-[var(--resume-header-gap)] border-b-2 border-zinc-900 pb-4">
       {/* Name + label */}
       <div className="mb-3">
         <h1 className="text-[32pt] font-bold leading-none tracking-tight text-zinc-900">
@@ -299,7 +299,7 @@ function ModernSection({
   );
   return (
     <section className={sectionClassName}>
-      <div className="mb-2 flex items-center justify-between gap-2">
+      <div className="mb-[var(--resume-heading-gap)] flex items-center justify-between gap-2">
         <h2
           id={id}
           className="flex items-center gap-2 text-[11pt] font-bold uppercase tracking-[0.12em] text-zinc-900 print:break-after-avoid"
@@ -463,7 +463,7 @@ function ModernWorkPosition({
         path={`sections.work.${workIndex}.positions.${positionIndex}.highlights`}
         placeholder="A concrete, quantified accomplishment."
         itemClassName="marker:text-zinc-400"
-        className="mt-1 list-disc space-y-0.5 pl-5"
+        className="mt-[var(--resume-entry-gap)] list-disc space-y-[var(--resume-bullet-gap)] pl-5"
       />
     </div>
   );
@@ -505,7 +505,7 @@ function ModernProjects({ mode }: { mode: FieldMode }) {
           mode={mode}
           path={`sections.projects.${i}.highlights`}
           itemClassName="marker:text-zinc-400"
-          className="mt-1 list-disc space-y-0.5 pl-5"
+          className="mt-[var(--resume-entry-gap)] list-disc space-y-[var(--resume-bullet-gap)] pl-5"
         />
         {hasKeywords && (
           <FieldChips
@@ -693,7 +693,7 @@ function ModernVolunteer({ mode }: { mode: FieldMode }) {
           mode={mode}
           path={`sections.volunteer.${i}.highlights`}
           itemClassName="marker:text-zinc-400"
-          className="mt-1 list-disc space-y-0.5 pl-5"
+          className="mt-[var(--resume-entry-gap)] list-disc space-y-[var(--resume-bullet-gap)] pl-5"
         />
       </div>
     );

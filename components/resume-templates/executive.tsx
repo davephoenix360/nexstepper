@@ -94,9 +94,9 @@ export function ExecutiveTemplate({
       data-editable={editable || undefined}
       data-max-pages={EXECUTIVE_TEMPLATE_META.maxPages}
       data-page-size={EXECUTIVE_TEMPLATE_META.pageSize}
-      className="mx-auto w-full max-w-[8.5in] bg-white text-zinc-900 shadow-lg ring-1 ring-zinc-200/60 print:max-w-none print:shadow-none print:ring-0"
+      className="mx-auto w-full max-w-[var(--resume-paper-width)] bg-white text-zinc-900 shadow-lg ring-1 ring-zinc-200/60 print:max-w-none print:shadow-none print:ring-0"
     >
-      <div className="px-12 py-10 print:px-0 print:py-0">
+      <div className="px-[var(--resume-margin)] py-[var(--resume-margin)] print:px-0 print:py-0">
         <ExecutiveHeader mode={mode} accent={accent} />
         <ExecutiveSummary mode={mode} />
         <ExecutiveBody mode={mode} />
@@ -117,7 +117,7 @@ function ExecutiveHeader({
   accent: string;
 }) {
   return (
-    <header className="mb-6 border-b border-zinc-300 pb-4">
+    <header className="mb-[var(--resume-header-gap)] border-b border-zinc-300 pb-4">
       <div className="flex items-baseline justify-between gap-4">
         {/* Left: label (the role the candidate is targeting). */}
         <Field
@@ -185,7 +185,7 @@ function ExecutiveSummary({ mode }: { mode: FieldMode }) {
   if (!mode.editable && !summary) return null;
   return (
     <section className="mb-6">
-      <h2 className="mb-2 text-[10pt] font-serif font-medium uppercase tracking-[0.18em] text-zinc-700">
+      <h2 className="mb-[var(--resume-heading-gap)] text-[10pt] font-serif font-medium uppercase tracking-[0.18em] text-zinc-700">
         Summary
       </h2>
       <FieldArea
@@ -300,7 +300,7 @@ function ExecutiveSection({
   );
   return (
     <section className={sectionClassName}>
-      <div className="mb-2 flex items-center justify-between gap-2 border-b border-zinc-300 pb-1">
+      <div className="mb-[var(--resume-heading-gap)] flex items-center justify-between gap-2 border-b border-zinc-300 pb-1">
         <h2
           id={id}
           className="text-[10pt] font-serif font-semibold uppercase tracking-[0.18em] text-zinc-800 print:break-after-avoid"
@@ -364,7 +364,7 @@ function ExecutiveExperience({ mode }: { mode: FieldMode }) {
           </EditableNestedSection>
         ) : (
           ((w.positions ?? []) as Array<{ title?: string }>).map((p, j) => (
-            <div key={`work-${i}-pos-${j}`} className="mt-1.5">
+            <div key={`work-${i}-pos-${j}`} className="mt-[var(--resume-entry-gap)]">
               <ExecutivePositionRow
                 mode={mode}
                 workIndex={i}
@@ -432,7 +432,7 @@ function ExecutivePositionRow({
       <FieldBullets
         mode={mode}
         path={`sections.work.${workIndex}.positions.${positionIndex}.highlights`}
-        className="mt-1 font-serif text-zinc-800"
+        className="mt-[var(--resume-entry-gap)] font-serif text-zinc-800"
         itemClassName="leading-[1.55]"
       />
     </>
@@ -538,7 +538,7 @@ function ExecutiveSkills({ mode }: { mode: FieldMode }) {
     </div>
   );
   return (
-    <div className="space-y-[var(--resume-item-gap-tight)].5">
+    <div className="space-y-[var(--resume-item-gap-tight)]">
       {mode.editable ? (
         <EditableSection
           path="sections.skills"
@@ -597,7 +597,7 @@ function ExecutiveProjects({ mode }: { mode: FieldMode }) {
         <FieldBullets
           mode={mode}
           path={`sections.projects.${i}.highlights`}
-          className="mt-1 font-serif text-zinc-800"
+          className="mt-[var(--resume-entry-gap)] font-serif text-zinc-800"
         />
         <FieldChips
           mode={mode}
@@ -664,7 +664,7 @@ function ExecutivePublications({ mode }: { mode: FieldMode }) {
     </li>
   );
   return (
-    <ul className="space-y-[var(--resume-item-gap-tight)].5 font-serif leading-[1.5] text-zinc-800">
+    <ul className="space-y-[var(--resume-item-gap-tight)] font-serif leading-[1.5] text-zinc-800">
       {mode.editable ? (
         <EditableSection
           path="sections.publications"
@@ -723,7 +723,7 @@ function ExecutiveVolunteer({ mode }: { mode: FieldMode }) {
           mode={mode}
           path={`sections.volunteer.${i}.summary`}
           rows={2}
-          className="mt-1 font-serif text-zinc-800"
+          className="mt-[var(--resume-entry-gap)] font-serif text-zinc-800"
           placeholder="Summary"
           readOnlyAs="p"
         />

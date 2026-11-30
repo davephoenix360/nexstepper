@@ -26,10 +26,15 @@ import { MeasureClient } from './measure-client';
  *   template   — template id (default: modern)
  *   roles      — number of work entries (default: 3)
  *   bullets    — bullets per work entry (default: 3)
- *   margin     — compact | standard | generous
- *   lineHeight — compact | standard | relaxed
- *   fontSize   — small | standard | large
- *   sectionSpacing — compact | standard | relaxed
+ *   margin     — inches, e.g. 0.5
+ *   lineHeight — unitless, e.g. 1.3
+ *   fontSize   — points, e.g. 10.5
+ *   sectionSpacing — rem, e.g. 0.75
+ *   itemSpacing    — rem, e.g. 0.625
+ *
+ * The layout values are NUMBERS now (the settings are free-form). A
+ * value that does not parse as a number is passed through as a string,
+ * so the legacy preset names still work.
  */
 export const metadata: Metadata = {
   title: 'Page count measurement',
@@ -51,6 +56,22 @@ function pickInt(v: string | string[] | undefined, fallback: number): number {
   return Number.isFinite(n) && n >= 0 ? n : fallback;
 }
 
+/**
+ * A layout value from the query string.
+ *
+ * Numbers are the current shape. A string that does not parse as a
+ * number is returned AS A STRING so the legacy preset names
+ * (`?margin=compact`) still resolve through `coercePrintSettings`.
+ */
+function pickSetting(
+  v: string | string[] | undefined
+): string | number | undefined {
+  const s = pickString(v);
+  if (s === undefined || s === '') return undefined;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : s;
+}
+
 export default async function MeasurePage({
   searchParams
 }: {
@@ -67,15 +88,19 @@ export default async function MeasurePage({
     .map((s) => s.trim())
     .filter(Boolean);
 
-  // Build a COMPLETE settings object before Zod sees it — the schema
-  // requires all four keys, so a partial would be rejected wholesale and
-  // silently fall back to all-defaults.
-  const raw: Record<string, string | undefined> = {
-    margin: pickString(params.margin),
-    lineHeight: pickString(params.lineHeight),
-    fontSize: pickString(params.fontSize),
-    sectionSpacing: pickString(params.sectionSpacing),
-    itemSpacing: pickString(params.itemSpacing)
+  // Build a COMPLETE settings object before coercion — a partial would
+  // fall back to all-defaults.
+  const raw: Record<string, string | number | undefined> = {
+    margin: pickSetting(params.margin),
+    lineHeight: pickSetting(params.lineHeight),
+    fontSize: pickSetting(params.fontSize),
+    sectionSpacing: pickSetting(params.sectionSpacing),
+    itemSpacing: pickSetting(params.itemSpacing),
+    headingGap: pickSetting(params.headingGap),
+    entryGap: pickSetting(params.entryGap),
+    bulletGap: pickSetting(params.bulletGap),
+    headerGap: pickSetting(params.headerGap),
+    paperSize: pickString(params.paperSize)
   };
 
   const settings: PrintSettings = coercePrintSettings({

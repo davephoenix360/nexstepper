@@ -100,9 +100,9 @@ export function CreativeTemplate({
       data-editable={editable || undefined}
       data-max-pages={CREATIVE_TEMPLATE_META.maxPages}
       data-page-size={CREATIVE_TEMPLATE_META.pageSize}
-      className="mx-auto w-full max-w-[8.5in] bg-white text-zinc-900 shadow-lg ring-1 ring-zinc-200/60 print:max-w-none print:shadow-none print:ring-0"
+      className="mx-auto w-full max-w-[var(--resume-paper-width)] bg-white text-zinc-900 shadow-lg ring-1 ring-zinc-200/60 print:max-w-none print:shadow-none print:ring-0"
     >
-      <div className="px-12 py-10 print:px-0 print:py-0">
+      <div className="px-[var(--resume-margin)] py-[var(--resume-margin)] print:px-0 print:py-0">
         <CreativeHeader mode={mode} accent={accent} />
         <CreativeBody mode={mode} accent={accent} />
       </div>
@@ -122,7 +122,7 @@ function CreativeHeader({
   accent: string;
 }) {
   return (
-    <header className="mb-7">
+    <header className="mb-[var(--resume-header-gap)]">
       {/* Name with a colored square next to it -- the visual signature. */}
       <div className="flex items-center gap-3">
         <div
@@ -297,7 +297,7 @@ function CreativeSection({
   );
   return (
     <section className={sectionClassName}>
-      <div className="mb-3 flex items-center gap-3">
+      <div className="mb-[var(--resume-heading-gap)] flex items-center gap-3">
         <h2
           id={id}
           className="text-[11pt] font-bold uppercase tracking-[0.2em] text-zinc-900 print:break-after-avoid"
@@ -365,7 +365,7 @@ function CreativeExperience({ mode }: { mode: FieldMode }) {
           </EditableNestedSection>
         ) : (
           ((w.positions ?? []) as Array<{ title?: string }>).map((p, j) => (
-            <div key={`work-${i}-pos-${j}`} className="mt-1.5">
+            <div key={`work-${i}-pos-${j}`} className="mt-[var(--resume-entry-gap)]">
               <CreativePositionRow
                 mode={mode}
                 workIndex={i}
@@ -432,7 +432,7 @@ function CreativePositionRow({
       <FieldBullets
         mode={mode}
         path={`sections.work.${workIndex}.positions.${positionIndex}.highlights`}
-        className="mt-1 text-[11pt] text-zinc-700"
+        className="mt-[var(--resume-entry-gap)] text-[11pt] text-zinc-700"
         itemClassName="leading-[1.55]"
       />
     </>
@@ -621,7 +621,7 @@ function CreativeProjects({
         <FieldBullets
           mode={mode}
           path={`sections.projects.${i}.highlights`}
-          className="mt-1 text-[11pt] text-zinc-700"
+          className="mt-[var(--resume-entry-gap)] text-[11pt] text-zinc-700"
         />
         <FieldChips
           mode={mode}
@@ -693,7 +693,7 @@ function CreativeVolunteer({ mode }: { mode: FieldMode }) {
           mode={mode}
           path={`sections.volunteer.${i}.summary`}
           rows={2}
-          className="mt-1 text-[11pt] text-zinc-700"
+          className="mt-[var(--resume-entry-gap)] text-[11pt] text-zinc-700"
           placeholder="Summary"
           readOnlyAs="p"
         />

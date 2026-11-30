@@ -107,7 +107,7 @@ export function BulletList({
     <>
       <ul
         className={cn(
-          'list-disc space-y-0.5 pl-5 text-[11pt] marker:text-zinc-400',
+          'list-disc space-y-[var(--resume-bullet-gap)] pl-5 text-[11pt] marker:text-zinc-400',
           className
         )}
         data-testid={`bullet-list-${path.replace(/\./g, '-')}`}

@@ -94,7 +94,18 @@ export default async function ResumePreviewPage({
 
   return (
     <div className="print-paper min-h-screen bg-zinc-100 py-8 print:bg-white print:py-0 dark:bg-zinc-950">
-      <div className="mx-auto max-w-[8.5in] px-4 print:max-w-none print:px-0">
+      {/*
+        The outer container deliberately has NO max-width of its own.
+        The paper's width is the template's
+        (`max-w-[var(--resume-paper-width)]`), so the preview shows the
+        paper at exactly the width it will print at — Letter or A4 —
+        instead of a fixed 8.5in that would clip an A4 page.
+
+        `px-4` is only screen breathing room between the paper and the
+        window edge; it is zeroed in print, where the `@page` margin
+        owns the inset.
+      */}
+      <div className="mx-auto w-full px-4 print:max-w-none print:px-0">
         {/*
           Chrome bar — the only thing on screen that's NOT the
           resume itself. Hidden in print via `no-print`. The bar

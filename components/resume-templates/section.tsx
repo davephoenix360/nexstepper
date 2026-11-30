@@ -171,7 +171,7 @@ function SectionTitle({
   mode: FieldMode;
 }) {
   return (
-    <div className="mb-2 flex items-center justify-between gap-2">
+    <div className="mb-[var(--resume-heading-gap)] flex items-center justify-between gap-2">
       <h2
         id={id}
         className="text-[10pt] font-medium uppercase tracking-[0.18em] text-zinc-500 print:break-after-avoid"

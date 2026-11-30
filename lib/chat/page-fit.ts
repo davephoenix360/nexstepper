@@ -1,4 +1,7 @@
-import type { PrintSettings } from '@/lib/print-settings';
+import {
+  LEGACY_PRESET_VALUES,
+  type PrintSettings
+} from '@/lib/print-settings';
 import type { ResumeData } from '@/lib/resume-schema';
 
 import {
@@ -55,6 +58,61 @@ import { SECTION_SPACE_DATA } from './section-space.generated';
 export const PAGE_FIT_SETTINGS: PageFitSetting[] = ['standard', 'compact', 'tightest'];
 
 /**
+ * The measured layouts, as concrete numbers.
+ *
+ * These are the exact settings each measured page-count table was
+ * produced with. The estimator rounds a user's free-form settings onto
+ * the nearest one of these, so they must match the harness's
+ * `SETTINGS` map exactly — a test asserts that they do.
+ *
+ * `standard` is the shipped default layout, `compact` is tighter and
+ * `tightest` is the tightest that still reads.
+ */
+export interface PageFitLayout {
+  margin: number;
+  lineHeight: number;
+  fontSize: number;
+  sectionSpacing: number;
+  itemSpacing: number;
+}
+
+export const PAGE_FIT_LAYOUTS: Record<PageFitSetting, PageFitLayout> = {
+  standard: {
+    margin: 0.75,
+    lineHeight: 1.4,
+    fontSize: 11,
+    sectionSpacing: 1.25,
+    itemSpacing: 0.875
+  },
+  compact: {
+    margin: 0.5,
+    lineHeight: 1.2,
+    fontSize: 11,
+    sectionSpacing: 0.75,
+    itemSpacing: 0.5
+  },
+  tightest: {
+    margin: 0.5,
+    lineHeight: 1.2,
+    fontSize: 10,
+    sectionSpacing: 0.75,
+    itemSpacing: 0.5
+  }
+};
+
+/**
+ * The knobs the estimator rounds, in the order they appear in the
+ * density vector.
+ */
+const DENSITY_KEYS = [
+  'margin',
+  'lineHeight',
+  'fontSize',
+  'sectionSpacing',
+  'itemSpacing'
+] as const;
+
+/**
  * The sections that are not part of the measured skeleton, with the
  * label the assistant should use for each.
  */
@@ -70,17 +128,55 @@ const OPTIONAL_SECTIONS: Array<{ slug: string; label: string }> = [
 ];
 
 /**
- * How far each knob is from its "compact" end, so two sets of settings
- * can be compared. Used to pick the closest measured preset.
+ * The density thresholds per knob: the value at or below which the knob
+ * counts as "tight" (0), and the value at or below which it counts as
+ * "standard" (1). Above that it is "loose" (2).
+ *
+ * These come from the LEGACY preset values, because those are what the
+ * measured layouts were built from: `compact` (or `small`, for font
+ * size) was the tight end and `standard` was the middle, with
+ * `generous` / `relaxed` / `large` above it. Deriving the thresholds
+ * from the legacy map keeps the estimator's rounding identical to what
+ * it was when the settings were still presets.
  */
-const DENSITY: Record<string, number> = {
-  compact: 0,
-  standard: 1,
-  generous: 2,
-  relaxed: 2,
-  small: 0,
-  large: 2
+const DENSITY_THRESHOLDS: Record<string, [number, number]> = {
+  margin: [
+    LEGACY_PRESET_VALUES.margin.compact,
+    LEGACY_PRESET_VALUES.margin.standard
+  ],
+  lineHeight: [
+    LEGACY_PRESET_VALUES.lineHeight.compact,
+    LEGACY_PRESET_VALUES.lineHeight.standard
+  ],
+  fontSize: [
+    LEGACY_PRESET_VALUES.fontSize.small,
+    LEGACY_PRESET_VALUES.fontSize.standard
+  ],
+  sectionSpacing: [
+    LEGACY_PRESET_VALUES.sectionSpacing.compact,
+    LEGACY_PRESET_VALUES.sectionSpacing.standard
+  ],
+  itemSpacing: [
+    LEGACY_PRESET_VALUES.itemSpacing.compact,
+    LEGACY_PRESET_VALUES.itemSpacing.standard
+  ]
 };
+
+/**
+ * How far each knob is from its "tight" end.
+ *
+ * The settings are free numbers now, so this is computed from the
+ * thresholds rather than looked up by preset name.
+ */
+function densityVector(settings: PrintSettings): number[] {
+  return DENSITY_KEYS.map((key) => {
+    const value = settings[key];
+    const [tight, standard] = DENSITY_THRESHOLDS[key];
+    if (value <= tight) return 0;
+    if (value <= standard) return 1;
+    return 2;
+  });
+}
 
 /** The measured presets, as density vectors. */
 const PRESET_VECTORS: Record<PageFitSetting, number[]> = {
@@ -98,13 +194,7 @@ const PRESET_VECTORS: Record<PageFitSetting, number[]> = {
  * estimate is approximate when it is.
  */
 export function settingsProfile(settings: PrintSettings): PageFitSetting {
-  const v = [
-    DENSITY[settings.margin] ?? 1,
-    DENSITY[settings.lineHeight] ?? 1,
-    DENSITY[settings.fontSize] ?? 1,
-    DENSITY[settings.sectionSpacing] ?? 1,
-    DENSITY[settings.itemSpacing] ?? 1
-  ];
+  const v = densityVector(settings);
   let best: PageFitSetting = 'standard';
   let bestDistance = Infinity;
   for (const preset of PAGE_FIT_SETTINGS) {
@@ -124,14 +214,8 @@ export function settingsDifferences(
   preset: PageFitSetting
 ): string[] {
   const target = PRESET_VECTORS[preset];
-  const actual = [
-    DENSITY[settings.margin] ?? 1,
-    DENSITY[settings.lineHeight] ?? 1,
-    DENSITY[settings.fontSize] ?? 1,
-    DENSITY[settings.sectionSpacing] ?? 1,
-    DENSITY[settings.itemSpacing] ?? 1
-  ];
-  const names = ['margin', 'line height', 'font size', 'section spacing', 'item spacing'];
+  const actual = densityVector(settings);
+  const names = [...DENSITY_KEYS];
   const out: string[] = [];
   actual.forEach((x, i) => {
     if (x !== target[i]) out.push(names[i]);

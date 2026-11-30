@@ -144,7 +144,7 @@ export function JakeTemplate({
         // without a font-load delay. The visual difference between
         // Lora and a system serif is small at print resolution.
         'font-serif',
-        'mx-auto w-full max-w-[8.5in] bg-white text-zinc-900',
+        'mx-auto w-full max-w-[var(--resume-paper-width)] bg-white text-zinc-900',
         'shadow-lg ring-1 ring-zinc-200/60',
         'print:max-w-none print:shadow-none print:ring-0',
         'text-[11pt] leading-[1.45] text-zinc-800'
@@ -155,7 +155,7 @@ export function JakeTemplate({
       data-max-pages={JAKE_TEMPLATE_META.maxPages}
       data-page-size={JAKE_TEMPLATE_META.pageSize}
     >
-      <div className="px-10 py-8 print:px-0 print:py-0">
+      <div className="px-[var(--resume-margin)] py-[var(--resume-margin)] print:px-0 print:py-0">
         <JakeHeader mode={mode} />
         <JakeBody mode={mode} />
       </div>
@@ -241,7 +241,7 @@ function JakeHeader({ mode }: { mode: FieldMode }) {
     (b.profiles?.length ?? 0) > 0;
 
   return (
-    <header className="mb-5 text-center">
+    <header className="mb-[var(--resume-header-gap)] text-center">
       <h1
         className={cn(
           'text-[28pt] font-bold uppercase leading-tight text-zinc-900',
@@ -592,14 +592,13 @@ function JakeSection({
     <section
       id={id}
       className={cn(
-        'mb-5 last:mb-0',
         sectionSlug && hidden && 'print:hidden opacity-60',
         empty && 'print:hidden'
       )}
     >
       <div
         className={cn(
-          'mb-2 flex items-center justify-between gap-2',
+          'mb-[var(--resume-heading-gap)] flex items-center justify-between gap-2',
           'border-b border-zinc-700 pb-0.5',
           'print:break-after-avoid'
         )}
@@ -631,7 +630,7 @@ function JakeSection({
 
 function JakeBody({ mode }: { mode: FieldMode }) {
   return (
-    <>
+    <div className="space-y-[var(--resume-section-spacing)]">
       <JakeSummary mode={mode} />
       <JakeEducation mode={mode} />
       <JakeExperience mode={mode} />
@@ -644,7 +643,7 @@ function JakeBody({ mode }: { mode: FieldMode }) {
       <JakeLanguages mode={mode} />
       <JakeInterests mode={mode} />
       <JakeReferences mode={mode} />
-    </>
+    </div>
   );
 }
 
@@ -1266,7 +1265,7 @@ function JakePositionRow({
         path={`sections.work.${workIndex}.positions.${positionIndex}.highlights`}
         placeholder="A concrete, quantified accomplishment."
         itemClassName="marker:text-zinc-500"
-        className="mt-1 list-disc space-y-0.5 pl-5"
+        className="mt-[var(--resume-entry-gap)] list-disc space-y-[var(--resume-bullet-gap)] pl-5"
       />
     </div>
   );
@@ -1359,7 +1358,7 @@ function JakeProjectRow({ mode, index }: { mode: FieldMode; index: number }) {
         path={`sections.projects.${index}.highlights`}
         placeholder="What you built, scope, what you shipped."
         itemClassName="marker:text-zinc-500"
-        className="mt-1 list-disc space-y-0.5 pl-5"
+        className="mt-[var(--resume-entry-gap)] list-disc space-y-[var(--resume-bullet-gap)] pl-5"
       />
     </div>
   );
@@ -1518,7 +1517,7 @@ function JakeVolunteerRow({ mode, index }: { mode: FieldMode; index: number }) {
         path={`sections.volunteer.${index}.highlights`}
         placeholder="What you led, scope, what you shipped."
         itemClassName="marker:text-zinc-500"
-        className="mt-1 list-disc space-y-0.5 pl-5"
+        className="mt-[var(--resume-entry-gap)] list-disc space-y-[var(--resume-bullet-gap)] pl-5"
       />
     </div>
   );
@@ -1531,7 +1530,7 @@ function JakeVolunteerRow({ mode, index }: { mode: FieldMode; index: number }) {
 function JakeAwards({ mode }: { mode: FieldMode }) {
   if (!has(mode.data.sections.awards) && !mode.editable) return null;
   const renderRow = (i: number) => (
-    <div className="mb-2 last:mb-0 text-[11pt] print:break-inside-avoid">
+    <div className="mb-[var(--resume-item-gap-tight)] last:mb-0 text-[11pt] print:break-inside-avoid">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <span className="font-semibold text-zinc-900">
           <Field
@@ -1589,7 +1588,7 @@ function JakeAwards({ mode }: { mode: FieldMode }) {
 function JakeCertificates({ mode }: { mode: FieldMode }) {
   if (!has(mode.data.sections.certificates) && !mode.editable) return null;
   const renderRow = (i: number) => (
-    <div className="mb-2 last:mb-0 text-[11pt] print:break-inside-avoid">
+    <div className="mb-[var(--resume-item-gap-tight)] last:mb-0 text-[11pt] print:break-inside-avoid">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <span className="font-semibold text-zinc-900">
           <Field
@@ -1640,7 +1639,7 @@ function JakeCertificates({ mode }: { mode: FieldMode }) {
 function JakePublications({ mode }: { mode: FieldMode }) {
   if (!has(mode.data.sections.publications) && !mode.editable) return null;
   const renderRow = (i: number) => (
-    <div className="mb-2 last:mb-0 text-[11pt] print:break-inside-avoid">
+    <div className="mb-[var(--resume-item-gap-tight)] last:mb-0 text-[11pt] print:break-inside-avoid">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <span className="font-semibold text-zinc-900">
           <Field
@@ -1811,7 +1810,7 @@ function JakeInterests({ mode }: { mode: FieldMode }) {
 function JakeReferences({ mode }: { mode: FieldMode }) {
   if (!has(mode.data.sections.references) && !mode.editable) return null;
   const renderRow = (i: number) => (
-    <div className="mb-2 last:mb-0 text-[11pt] print:break-inside-avoid">
+    <div className="mb-[var(--resume-item-gap-tight)] last:mb-0 text-[11pt] print:break-inside-avoid">
       <Field
         mode={mode}
         path={`sections.references.${i}.name`}

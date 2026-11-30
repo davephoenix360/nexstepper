@@ -264,7 +264,7 @@ describe('<FieldBullets> read-only — the per-item path', () => {
       React.createElement(FieldBullets, { mode: mode(data), path })
     );
     expect(html).toBe(
-      '<ul class="list-outside list-disc space-y-1 pl-5">' +
+      '<ul class="list-outside list-disc space-y-[var(--resume-bullet-gap)] pl-5">' +
         '<li class="print:break-inside-avoid">Shipped X.</li>' +
         '<li class="print:break-inside-avoid">Owned Y.</li>' +
         '</ul>'

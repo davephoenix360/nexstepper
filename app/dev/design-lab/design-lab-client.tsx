@@ -24,21 +24,14 @@ import { listTemplates } from '@/components/resume-templates';
 import { gallerySampleResumeData } from '@/lib/resume-schema/sample';
 import {
   DEFAULT_PRINT_SETTINGS,
-  FONT_SIZE_PRESETS,
-  FONT_SIZE_VALUES,
-  LINE_HEIGHT_PRESETS,
-  LINE_HEIGHT_VALUES,
-  MARGIN_PRESETS,
-  MARGIN_PRESET_VALUES,
-  SECTION_SPACING_PRESETS,
-  SECTION_SPACING_VALUES,
+  SETTING_KNOBS,
+  NUMERIC_SETTING_KEYS,
+  clampSetting,
   coercePrintSettings,
+  formatSettingValue,
   printSettingsToCssVars,
-  type FontSizePreset,
-  type LineHeightPreset,
-  type MarginPreset,
-  type PrintSettings,
-  type SectionSpacingPreset
+  type NumericSettingKey,
+  type PrintSettings
 } from '@/lib/print-settings';
 
 const TEMPLATES = listTemplates();
@@ -85,7 +78,7 @@ export function DesignLabClient({
       />
 
       <div
-        className="mx-auto max-w-[8.5in] printable"
+        className="mx-auto max-w-[var(--resume-paper-width)] printable"
         style={cssVars}
         data-testid="design-lab-printable"
       >
@@ -156,81 +149,54 @@ function PrintSettingsPanel({
         </button>
       </div>
       <div className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-4">
-        <PanelSelect
-          label="Margin"
-          testId="lab-margin"
-          value={settings.margin}
-          options={MARGIN_PRESETS}
-          onChange={(v) => onUpdate('margin', v as MarginPreset)}
-          describe={(v) => `${MARGIN_PRESET_VALUES[v]}\u2033`}
-        />
-        <PanelSelect
-          label="Line height"
-          testId="lab-line-height"
-          value={settings.lineHeight}
-          options={LINE_HEIGHT_PRESETS}
-          onChange={(v) => onUpdate('lineHeight', v as LineHeightPreset)}
-          describe={(v) => `${LINE_HEIGHT_VALUES[v]}×`}
-        />
-        <PanelSelect
-          label="Font size"
-          testId="lab-font-size"
-          value={settings.fontSize}
-          options={FONT_SIZE_PRESETS}
-          onChange={(v) => onUpdate('fontSize', v as FontSizePreset)}
-          describe={(v) => `${FONT_SIZE_VALUES[v]}pt`}
-        />
-        <PanelSelect
-          label="Section spacing"
-          testId="lab-section-spacing"
-          value={settings.sectionSpacing}
-          options={SECTION_SPACING_PRESETS}
-          onChange={(v) =>
-            onUpdate('sectionSpacing', v as SectionSpacingPreset)
-          }
-          describe={(v) => SECTION_SPACING_VALUES[v]}
-        />
+        {NUMERIC_SETTING_KEYS.map((key) => (
+          <PanelNumber
+            key={key}
+            settingKey={key}
+            testId={`lab-${key}`}
+            value={settings[key]}
+            onChange={(v) => onUpdate(key, v)}
+          />
+        ))}
       </div>
     </section>
   );
 }
 
-function PanelSelect<T extends string>({
-  label,
+function PanelNumber({
+  settingKey,
   testId,
   value,
-  options,
-  onChange,
-  describe
+  onChange
 }: {
-  label: string;
+  settingKey: NumericSettingKey;
   testId: string;
-  value: T;
-  options: readonly T[];
-  onChange: (v: T) => void;
-  describe: (v: T) => string;
+  value: number;
+  onChange: (v: number) => void;
 }) {
+  const knob = SETTING_KNOBS[settingKey];
   return (
     <label className="flex flex-col gap-1 text-[11px] text-zinc-600">
-      <span className="font-medium text-zinc-700">{label}</span>
-      <select
-        data-testid={testId}
-        value={value}
-        onChange={(e) => onChange(e.target.value as T)}
-        className="rounded border border-zinc-300 bg-white px-2 py-1 text-xs"
-      >
-        {options.map((opt) => (
-          <option key={opt} value={opt}>
-            {capitalize(opt)} · {describe(opt)}
-          </option>
-        ))}
-      </select>
+      <span className="font-medium text-zinc-700">{knob.label}</span>
+      <span className="flex items-center gap-1">
+        <input
+          type="range"
+          data-testid={testId}
+          min={knob.min}
+          max={knob.max}
+          step={knob.step}
+          value={value}
+          onChange={(e) =>
+            onChange(clampSetting(settingKey, Number(e.target.value)))
+          }
+          className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-zinc-200 accent-indigo-600"
+        />
+        <span className="w-14 shrink-0 text-right tabular-nums text-zinc-500">
+          {formatSettingValue(settingKey, value)}
+        </span>
+      </span>
     </label>
   );
-}
-
-function capitalize(s: string): string {
-  return s.length > 0 ? s[0].toUpperCase() + s.slice(1) : '';
 }
 
 /* -------------------------------------------------------------------------- */
@@ -238,10 +204,16 @@ function capitalize(s: string): string {
 /* -------------------------------------------------------------------------- */
 
 const URL_KEYS: Array<keyof PrintSettings> = [
+  'paperSize',
   'margin',
   'lineHeight',
   'fontSize',
-  'sectionSpacing'
+  'sectionSpacing',
+  'itemSpacing',
+  'headingGap',
+  'entryGap',
+  'bulletGap',
+  'headerGap'
 ];
 
 // We write to the URL with `window.history.replaceState` rather than
@@ -251,7 +223,7 @@ function writeToUrl(settings: PrintSettings): void {
   if (typeof window === 'undefined') return;
   const url = new URL(window.location.href);
   for (const key of URL_KEYS) {
-    url.searchParams.set(key, settings[key]);
+    url.searchParams.set(key, String(settings[key]));
   }
   window.history.replaceState(null, '', url.toString());
 }

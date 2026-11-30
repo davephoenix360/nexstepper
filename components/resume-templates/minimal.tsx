@@ -80,9 +80,9 @@ export function MinimalTemplate({
       data-editable={editable || undefined}
       data-max-pages={MINIMAL_TEMPLATE_META.maxPages}
       data-page-size={MINIMAL_TEMPLATE_META.pageSize}
-      className="mx-auto w-full max-w-[8.5in] bg-white text-zinc-900 shadow-lg ring-1 ring-zinc-200/60 print:max-w-none print:shadow-none print:ring-0"
+      className="mx-auto w-full max-w-[var(--resume-paper-width)] bg-white text-zinc-900 shadow-lg ring-1 ring-zinc-200/60 print:max-w-none print:shadow-none print:ring-0"
     >
-      <div className="px-14 py-12 print:px-0 print:py-0">
+      <div className="px-[var(--resume-margin)] py-[var(--resume-margin)] print:px-0 print:py-0">
         <MinimalHeader mode={mode} accent={accent} />
         <MinimalBody mode={mode} />
       </div>
@@ -96,7 +96,7 @@ export function MinimalTemplate({
 
 function MinimalHeader({ mode, accent }: { mode: FieldMode; accent: string }) {
   return (
-    <header className="mb-8">
+    <header className="mb-[var(--resume-header-gap)]">
       <Field
         mode={mode}
         path="sections.basics.name"
@@ -228,7 +228,7 @@ function MinimalExperience({ mode }: { mode: FieldMode }) {
           </EditableNestedSection>
         ) : (
           ((w.positions ?? []) as Array<{ title?: string }>).map((p, j) => (
-            <div key={`work-${i}-pos-${j}`} className="mt-1.5">
+            <div key={`work-${i}-pos-${j}`} className="mt-[var(--resume-entry-gap)]">
               <MinimalPositionRow
                 mode={mode}
                 workIndex={i}
@@ -295,7 +295,7 @@ function MinimalPositionRow({
       <FieldBullets
         mode={mode}
         path={`sections.work.${workIndex}.positions.${positionIndex}.highlights`}
-        className="mt-1 text-[10.5pt] text-zinc-700"
+        className="mt-[var(--resume-entry-gap)] text-[10.5pt] text-zinc-700"
         itemClassName="leading-snug"
       />
     </>
@@ -330,7 +330,7 @@ function MinimalSkills({ mode }: { mode: FieldMode }) {
     </div>
   );
   return (
-    <div className="space-y-[var(--resume-item-gap-tight)].5">
+    <div className="space-y-[var(--resume-item-gap-tight)]">
       {mode.editable ? (
         <EditableSection
           path="sections.skills"
@@ -467,7 +467,7 @@ function MinimalProjects({ mode }: { mode: FieldMode }) {
         <FieldBullets
           mode={mode}
           path={`sections.projects.${i}.highlights`}
-          className="mt-1 text-[10.5pt] text-zinc-700"
+          className="mt-[var(--resume-entry-gap)] text-[10.5pt] text-zinc-700"
         />
         <FieldChips
           mode={mode}
@@ -538,7 +538,7 @@ function MinimalVolunteer({ mode }: { mode: FieldMode }) {
           mode={mode}
           path={`sections.volunteer.${i}.summary`}
           rows={2}
-          className="mt-1 text-[10.5pt] text-zinc-700"
+          className="mt-[var(--resume-entry-gap)] text-[10.5pt] text-zinc-700"
           placeholder="Summary"
           readOnlyAs="p"
         />

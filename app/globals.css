@@ -499,24 +499,58 @@
   }
 }
 
-@page {
-  /* US Letter — matches the `max-w-[8.5in]` width the template uses on
-     screen so the PDF matches the preview pixel-for-pixel. Phase 2 will
-     swap this for an explicit Letter/A4 selector when templates diversify. */
-  size: letter;
-  /*
-    Per-resume page margin (Oct 2026). The four print-settings custom
-    properties are set on the `.printable` wrapper by the page Server
-    Component AND mirrored onto the root element by
-    `PrintSettingsVars` (components/editable/print-settings-vars.tsx).
+/*
+  The per-resume print variables.
 
-    The root-element mirror is REQUIRED, not belt-and-braces. `@page`
-    lives outside the normal element tree: it resolves custom properties
-    against the ROOT element (`:root` / `<html>`), NOT against a
-    descendant. An earlier version of this comment claimed custom
-    properties "propagate into `@page` via the standard cascade" —
-    they do not. With the vars only on `.printable`, the margin silently
-    fell back to 0.4in for every resume.
+  These live on `:root` so that EVERY consumer resolves them — the
+  template gallery, the design lab and the public share route are all
+  outside a `.printable` wrapper. A variable that is only declared on
+  `.printable` is undefined everywhere else, and `var(--x)` with no
+  fallback is invalid at computed-value time, which silently DROPS the
+  declaration rather than falling back to anything.
+
+  `PrintSettingsVars` (components/editable/print-settings-vars.tsx)
+  mirrors a resume's real values onto the root element as an inline
+  style, which overrides this block for that resume.
+
+  Keep these values in sync with `DEFAULT_PRINT_SETTINGS` in
+  lib/print-settings.ts.
+*/
+:root {
+  --resume-margin: 0.5in;
+  --resume-paper-size: letter;
+  --resume-paper-width: 8.5in;
+  --resume-line-height: 1.3;
+  --resume-font-size: 10.5pt;
+  --resume-section-spacing: 0.75rem;
+  --resume-item-spacing: 0.625rem;
+  --resume-heading-gap: 0.375rem;
+  --resume-entry-gap: 0.1875rem;
+  --resume-bullet-gap: 0.1rem;
+  --resume-header-gap: 1rem;
+}
+
+@page {
+  /*
+    The paper size is a per-resume setting (Letter / A4), so it comes
+    from a variable.
+
+    `@page` resolves custom properties against the ROOT element
+    (`:root` / `<html>`), NOT against a descendant — which is why
+    `PrintSettingsVars` mirrors the vars onto `<html>` and not just onto
+    the `.printable` wrapper. An earlier version of this comment claimed
+    custom properties "propagate into `@page` via the standard cascade";
+    they do not.
+
+    Verified in Chromium (2026-11-30): `@page { size: var(--paper) }`
+    with `--paper: A4` produces a 594.96 x 841.92pt box, and `letter`
+    produces 612 x 792pt. The variable form works.
+  */
+  size: var(--resume-paper-size, letter);
+  /*
+    Per-resume page margin. See the note above about `@page` and the
+    root element; the margin only reaches the printed page because the
+    vars are mirrored onto `<html>`.
 
     That was measured, not assumed: the page-count harness
     (scripts/measure-page-counts.cjs) produced IDENTICAL page counts for
@@ -526,36 +560,37 @@
     the result. On screen the setting looked like it worked, because
     `.printable { padding: var(--resume-margin) }` does resolve the
     descendant value — so the preview changed while the PDF did not.
-
-    Default 0.4in is preserved for templates that don't opt into
-    print_settings (e.g. the public share route which doesn't pass
-    user-specific values to the template).
   */
-  margin: var(--resume-margin, 0.4in);
+  margin: var(--resume-margin, 0.5in);
 }
 
 /*
-  Per-resume print formatting (Oct 2026 — print settings feature).
+  Per-resume print formatting (Oct 2026 — print settings feature;
+  revised Nov 2026 for free-form numeric settings).
 
-  The four custom properties are set inline by the page Server Component
-  on the `.printable` wrapper, then consumed by the rules below. Each
-  rule is wrapped in `:where(...)` so it doesn't raise specificity —
-  template-level Tailwind utilities like `text-[11pt]` keep their
-  precedence for elements that explicitly opt out of the var (section
-  headers, h2s, the small uppercase captions, etc.).
+  The custom properties are set inline by the page Server Component on
+  the `.printable` wrapper and mirrored onto the root element by
+  `PrintSettingsVars`, then consumed by the rules below.
 
   Vars:
     --resume-margin           (e.g. "0.5in")          → @page { margin }
-    --resume-line-height     (unitless, e.g. 1.4)    → .printable body
-    --resume-font-size       (e.g. "11pt")          → .printable body
-    --resume-section-spacing (e.g. "1.25rem")       → between <section>s
-    --resume-item-spacing    (e.g. "0.875rem")      → between entries in a section
+    --resume-paper-size       (e.g. "A4")             → @page { size }
+    --resume-paper-width      (e.g. "8.27in")         → the paper container
+    --resume-line-height      (unitless, e.g. 1.3)    → .printable body
+    --resume-font-size        (e.g. "10.5pt")         → .printable body
+    --resume-section-spacing  (e.g. "0.75rem")        → between <section>s
+    --resume-item-spacing     (e.g. "0.625rem")       → between entries in a section
+    --resume-heading-gap      (e.g. "0.375rem")       → under a section heading
+    --resume-entry-gap        (e.g. "0.1875rem")      → an entry title → its content
+    --resume-bullet-gap       (e.g. "0.1rem")         → between bullets
+    --resume-header-gap       (e.g. "1rem")           → name block → first section
 
-  All five are set by `printSettingsToCssVars()` in lib/print-settings.ts.
+  All eleven are set by `printSettingsToCssVars()` in
+  lib/print-settings.ts.
 */
 :where(.printable) {
-  font-size: var(--resume-font-size, 11pt);
-  line-height: var(--resume-line-height, 1.4);
+  font-size: var(--resume-font-size, 10.5pt);
+  line-height: var(--resume-line-height, 1.3);
 
   /*
     Derived item gaps.
@@ -572,28 +607,38 @@
     --resume-item-gap        1.0x  → work entries, projects, sections' items
     --resume-item-gap-wide   1.15x → the loosest stacks
   */
-  --resume-item-gap-tight: calc(var(--resume-item-spacing, 0.875rem) * 0.5);
-  --resume-item-gap: var(--resume-item-spacing, 0.875rem);
-  --resume-item-gap-wide: calc(var(--resume-item-spacing, 0.875rem) * 1.15);
+  --resume-item-gap-tight: calc(var(--resume-item-spacing, 0.625rem) * 0.5);
+  --resume-item-gap: var(--resume-item-spacing, 0.625rem);
+  --resume-item-gap-wide: calc(var(--resume-item-spacing, 0.625rem) * 1.15);
 }
 
 /*
-  Section spacing. Each template wraps its sections in a <section> tag
-  (or a <div> in the legacy read-only Classic path). We rewrite
-  `margin-bottom` on direct section descendants to use the var — the
-  per-template Tailwind `mb-*` classes are intentionally overridden
-  here so the user-facing "Section spacing" selector does what it
-  promises (Compact = sections sit closer, Relaxed = they breathe).
+  Section spacing.
 
-  `:where()` keeps specificity at 0 so individual section wrappers that
-  set their own margin-bottom (none do today, but a future template
-  might) win.
+  This rule used to be here:
+
+      :where(.printable > section + section),
+      :where(.printable > div + div) {
+        margin-top: var(--resume-section-spacing, 1.25rem);
+      }
+
+  It matched NOTHING, and the comment above it claimed the opposite.
+  Every template nests its `<section>`s at least two levels below
+  `.printable` — `div.printable` → template root → inner div →
+  `<section>` — so no template section is ever a direct child of
+  `.printable`.
+
+  The consequence was real, not cosmetic: because the per-template
+  `mb-5` on a section wrapper was the only thing setting the gap, and
+  `mb-5` (1.25rem) is LARGER than the compact preset's `0.75rem`, the
+  "Compact" section spacing could not go below 1.25rem on Classic and
+  Jake. The setting silently did less than it promised.
+
+  The gap is now applied by the templates themselves, on the wrapper
+  that holds their sections, as `space-y-[var(--resume-section-spacing)]`
+  — a rule that actually matches. The per-section `mb-5` was removed at
+  the same time, so the variable is now the only thing setting it.
 */
-:where(.printable > section + section),
-:where(.printable > div + div) {
-  margin-top: var(--resume-section-spacing, 1.25rem);
-}
-
 /*
   Typography inside .printable. Word/Google Docs model: a single
   base size (the user's "Font size" preset) drives every other
@@ -648,24 +693,33 @@
 }
 
 /*
-  Page margin inside .printable. The @page rule above sets the
-  OS-level print margin (the browser's paper margin). For the
-  on-screen view to match — the paper visibly insets when the user
-  changes the margin preset, the way Word's Print Layout does —
-  we pad the .printable wrapper by the same value.
+  The page inset belongs to the TEMPLATE, not to this wrapper.
 
-  In print, this padding is zeroed: the @page margin already
-  provides the inset, and a second inset would double-space the
-  text. So the on-screen paper and the printed page end up with
-  the same text area, which is the point.
+  It used to be here:
+
+      .printable { padding: var(--resume-margin); }
+      @media print { .printable { padding: 0; } }
+
+  with the reasoning that the on-screen paper should visibly inset the
+  way Word's Print Layout does. But the templates ALSO carried a
+  hard-coded page inset (`px-12 py-10` and friends), so the two
+  stacked:
+
+      screen: .printable margin  + template px-12   = 96px of inset
+      print: @page margin                             = 48px of inset
+
+  The editor and the printed page therefore disagreed by 48px per
+  side — the preview was not showing what would print. That is exactly
+  the kind of silent mismatch this feature is supposed to prevent.
+
+  Now the templates carry the inset themselves, as
+  `px-[var(--resume-margin)] py-[var(--resume-margin)]`, zeroed in
+  print so the `@page` margin owns it there. The wrapper adds nothing,
+  and all three surfaces — editor, preview and share link — lay the
+  text out at (paper width - 2 x margin).
 */
 .printable {
-  padding: var(--resume-margin);
-}
-@media print {
-  .printable {
-    padding: 0;
-  }
+  padding: 0;
 }
 
 /*

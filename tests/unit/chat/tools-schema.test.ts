@@ -300,10 +300,10 @@ describe('updatePrintSettingsArgsSchema', () => {
     // The agent usually wants to change ONE knob ("make it fit on one
     // page"). A full-object schema would be a trap: the model would
     // have to restate every setting it did not mean to change.
-    const parsed = updatePrintSettingsArgsSchema.safeParse({ margin: 'compact' });
+    const parsed = updatePrintSettingsArgsSchema.safeParse({ margin: 0.35 });
     expect(parsed.success).toBe(true);
     if (parsed.success) {
-      expect(parsed.data.margin).toBe('compact');
+      expect(parsed.data.margin).toBe(0.35);
       expect(parsed.data.lineHeight).toBeUndefined();
     }
   });
@@ -314,32 +314,54 @@ describe('updatePrintSettingsArgsSchema', () => {
     ).toBe(false);
   });
 
+  it('rejects a number outside the knob range', () => {
+    // The ranges come from `SETTING_KNOBS`, so the model cannot send a
+    // margin of 4 inches and have it stored.
+    expect(
+      updatePrintSettingsArgsSchema.safeParse({ margin: 4 }).success
+    ).toBe(false);
+    expect(
+      updatePrintSettingsArgsSchema.safeParse({ fontSize: 2 }).success
+    ).toBe(false);
+  });
+
   it('rejects an unknown key', () => {
     expect(
       updatePrintSettingsArgsSchema.safeParse({ font: 'huge' }).success
     ).toBe(false);
   });
 
-  it('accepts every documented preset value', () => {
-    for (const margin of ['compact', 'standard', 'generous']) {
-      expect(updatePrintSettingsArgsSchema.safeParse({ margin }).success).toBe(true);
+  it('accepts every documented knob', () => {
+    const samples: Record<string, number> = {
+      margin: 0.5,
+      lineHeight: 1.3,
+      fontSize: 10.5,
+      sectionSpacing: 0.75,
+      itemSpacing: 0.625,
+      headingGap: 0.375,
+      entryGap: 0.2,
+      bulletGap: 0.1,
+      headerGap: 1
+    };
+    for (const [key, value] of Object.entries(samples)) {
+      expect(
+        updatePrintSettingsArgsSchema.safeParse({ [key]: value }).success,
+        `${key} should be accepted`
+      ).toBe(true);
     }
-    for (const lineHeight of ['compact', 'standard', 'relaxed']) {
-      expect(updatePrintSettingsArgsSchema.safeParse({ lineHeight }).success).toBe(true);
-    }
-    for (const fontSize of ['small', 'standard', 'large']) {
-      expect(updatePrintSettingsArgsSchema.safeParse({ fontSize }).success).toBe(true);
-    }
-    for (const sectionSpacing of ['compact', 'standard', 'relaxed']) {
-      expect(updatePrintSettingsArgsSchema.safeParse({ sectionSpacing }).success).toBe(true);
-    }
+    expect(
+      updatePrintSettingsArgsSchema.safeParse({ paperSize: 'a4' }).success
+    ).toBe(true);
+    expect(
+      updatePrintSettingsArgsSchema.safeParse({ paperSize: 'tabloid' }).success
+    ).toBe(false);
   });
 
   it('accepts itemSpacing — the gap between entries inside a section', () => {
     // The schema accepted `itemSpacing` but the EXECUTOR's TypeScript
     // signature did not, so the knob was in the contract and invisible
     // in the implementation. Both halves have to carry it.
-    for (const itemSpacing of ['compact', 'standard', 'relaxed']) {
+    for (const itemSpacing of [0.4, 0.625, 1.375]) {
       expect(
         updatePrintSettingsArgsSchema.safeParse({ itemSpacing }).success
       ).toBe(true);

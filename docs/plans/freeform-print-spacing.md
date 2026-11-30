@@ -109,7 +109,7 @@ Classic file's own header says the two files must be changed together.
 `minimal.tsx:333`, `executive.tsx:541` and `executive.tsx:667` use:
 
 ```
-space-y-[var(--resume-item-gap-tight)].5
+space-y-[var(--resume-item-gap-tight)].5  <- the `.5` modifier
 ```
 
 Tailwind does not accept a fractional modifier on an arbitrary value.
@@ -228,14 +228,14 @@ PrintSettings = { margin, paperSize, fontSize, lineHeight, sectionSpacing,
 |---|---|
 | `--resume-margin` | `@page { margin }` and `.printable { padding }` |
 | `--resume-paper-size` | `@page { size }` (`letter` / `A4`) |
-| `--resume-paper-width` | the template paper's `max-w-[…]` |
+| `--resume-paper-width` | the template paper's `max-w-[var(--resume-paper-width)]` |
 | `--resume-font-size` | `.printable` + the per-size `calc()` overrides |
 | `--resume-line-height` | `.printable` + the per-size overrides |
-| `--resume-section-spacing` | the template body wrapper's `space-y-[…]` |
+| `--resume-section-spacing` | the template body wrapper's `space-y-[var(--resume-section-spacing)]` |
 | `--resume-item-spacing` | derived into `--resume-item-gap{,-tight,-wide}` |
 | `--resume-heading-gap` | the section heading row's bottom margin |
 | `--resume-entry-gap` | an entry's title row → its content |
-| `--resume-bullet-gap` | the bullet list's `space-y-[…]` |
+| `--resume-bullet-gap` | the bullet list's `space-y-[var(--resume-bullet-gap)]` |
 | `--resume-header-gap` | the header block's bottom margin |
 
 The `item-gap` family keeps its three derived scales (tight / normal /
@@ -350,7 +350,8 @@ No new npm packages, no new env vars, no new external services.
       rhythm for the same resume (the Classic defect).
 - [ ] Jake's section rhythm changes when Section spacing changes.
 - [ ] No template contains a spacing class that Tailwind drops — the
-      build's CSS is checked for every `space-y-[var(…)]` selector the
+      build's CSS is checked for every `space-y-[var(--resume-bullet-gap)]`
+      selector the
       templates use.
 - [ ] The preview page and the public share link render the same layout
       as the editor.
@@ -420,7 +421,8 @@ plan.
 
 Two CSS variables carry it: `--resume-paper-size` (`letter` / `A4`,
 consumed by `@page`) and `--resume-paper-width` (the paper's width in
-inches, consumed by the templates' `max-w-[…]` and by the preview and
+inches, consumed by the templates' `max-w-[var(--resume-paper-width)]`
+and by the preview and
 share pages' outer container).
 
 The narrower A4 content column means text wraps earlier, so a resume

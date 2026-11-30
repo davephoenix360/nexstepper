@@ -4,20 +4,17 @@ import { useEffect } from 'react';
 import type { PrintSettingsCssVars } from '@/lib/print-settings';
 
 /**
- * Mirrors the `--resume-*` custom properties onto the ROOT element.
+ * The print variables that have to reach the ROOT element.
  *
- * ## Why this component exists
+ * `@page` lives outside the normal element tree: it resolves custom
+ * properties against the ROOT element (`:root` / `<html>`), NOT against
+ * a descendant. So the paper size and the page margin — the two
+ * settings that only the print engine can see — are unreachable from
+ * the `.printable` wrapper.
  *
- * `@page { margin: var(--resume-margin, 0.4in) }` was not picking up the
- * per-resume value. The reason is a wrong assumption recorded in
- * globals.css: "CSS custom properties DO propagate into `@page` via the
- * standard cascade". They do not — not from a descendant.
- *
- * `@page` lives outside the normal element tree. Its margin resolves
- * custom properties against the ROOT element (`:root` / `<html>`), not
- * against whatever element declared them. The vars were being set
- * inline on `.printable`, which is a descendant, so `@page` never saw
- * them and always fell back to 0.4in.
+ * Mirroring onto the root is REQUIRED, not belt-and-braces. With the
+ * vars only on `.printable`, the margin silently fell back to its
+ * default for every resume.
  *
  * Measured consequence (2026-10-22, page-count harness):
  *
@@ -40,29 +37,55 @@ import type { PrintSettingsCssVars } from '@/lib/print-settings';
  */
 export function PrintSettingsVars({ vars }: { vars: PrintSettingsCssVars }) {
   const margin = vars['--resume-margin'];
+  const paperSize = vars['--resume-paper-size'];
+  const paperWidth = vars['--resume-paper-width'];
   const lineHeight = vars['--resume-line-height'];
   const fontSize = vars['--resume-font-size'];
   const sectionSpacing = vars['--resume-section-spacing'];
   const itemSpacing = vars['--resume-item-spacing'];
+  const headingGap = vars['--resume-heading-gap'];
+  const entryGap = vars['--resume-entry-gap'];
+  const bulletGap = vars['--resume-bullet-gap'];
+  const headerGap = vars['--resume-header-gap'];
 
   useEffect(() => {
     const root = document.documentElement;
     const pairs: Array<[string, string | number | undefined]> = [
       ['--resume-margin', margin],
+      ['--resume-paper-size', paperSize],
+      ['--resume-paper-width', paperWidth],
       ['--resume-line-height', lineHeight],
       ['--resume-font-size', fontSize],
       ['--resume-section-spacing', sectionSpacing],
-      ['--resume-item-spacing', itemSpacing]
+      ['--resume-item-spacing', itemSpacing],
+      ['--resume-heading-gap', headingGap],
+      ['--resume-entry-gap', entryGap],
+      ['--resume-bullet-gap', bulletGap],
+      ['--resume-header-gap', headerGap]
     ];
     for (const [name, value] of pairs) {
-      if (value !== undefined && value !== null) root.style.setProperty(name, String(value));
+      if (value !== undefined && value !== null) {
+        root.style.setProperty(name, String(value));
+      }
     }
     return () => {
       // Leave them in place on unmount rather than clearing: a route
       // change that swaps resumes re-renders with new values anyway,
       // and clearing would flash the fallback margin mid-navigation.
     };
-  }, [margin, lineHeight, fontSize, sectionSpacing, itemSpacing]);
+  }, [
+    margin,
+    paperSize,
+    paperWidth,
+    lineHeight,
+    fontSize,
+    sectionSpacing,
+    itemSpacing,
+    headingGap,
+    entryGap,
+    bulletGap,
+    headerGap
+  ]);
 
   return null;
 }
