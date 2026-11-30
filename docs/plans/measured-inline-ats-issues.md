@@ -314,24 +314,24 @@ The existing persisted `score_snapshots.breakdown`, `matchBreakdown`,
 
 ## Acceptance criteria
 
-- [ ] A scored variant shows measured icons on weak summary, headline,
+- [x] A scored variant shows measured icons on weak summary, headline,
       skills, projects and bullets; no icon appears on any excluded
       criterion or neutral non-measurement.
-- [ ] Each emitted path is a dotted editor path and exists in the real
+- [x] Each emitted path is a dotted editor path and exists in the real
       editable template.
-- [ ] Hover / focus explains the specific measurement and fix for every
+- [x] Hover / focus explains the specific measurement and fix for every
       issue kind.
-- [ ] Clicking any icon sends exactly one direct Scout request with no
+- [x] Clicking any icon sends exactly one direct Scout request with no
       intermediate modal.
-- [ ] The prompt names the correct `editResume` operation for the issue
+- [x] The prompt names the correct `editResume` operation for the issue
       kind and keeps the exact path / current text.
-- [ ] A successful `replaceWorkHighlight`, `setBasics`, `addSkills` or
+- [x] A successful `replaceWorkHighlight`, `setBasics`, `addSkills` or
       `addProject` handoff recomputes the score and emits `score_updated`.
-- [ ] A locally edited leaf hides its icon until a fresh measurement.
-- [ ] Missing skills and projects prompt Scout to ask for facts rather
+- [x] A locally edited leaf hides its icon until a fresh measurement.
+- [x] Missing skills and projects prompt Scout to ask for facts rather
       than invent them.
-- [ ] Icons never render in print, preview or share links.
-- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` are green.
+- [x] Icons never render in print, preview or share links.
+- [x] `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` are green.
 
 ## Test plan
 
