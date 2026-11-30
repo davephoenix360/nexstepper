@@ -16,11 +16,11 @@
  *     the `space-y`; `classic-readonly.tsx` (print) did not. So the
  *     editor and the printed page had different section rhythm.
  *
- *  3. **Three spacing classes produced no CSS at all.**
- *     `space-y-[var(--resume-item-gap-tight)].5` — Tailwind does not
- *     accept a fractional modifier on an arbitrary value and drops the
- *     candidate, so Minimal's skills rows and Executive's skills rows
- *     and publications bullets had NO vertical gap.
+ *  3. **Three spacing classes produced no CSS at all.** A `space-y-`
+ *     utility whose arbitrary value carried a fractional `.5` modifier
+ *     — Tailwind does not accept a modifier on an arbitrary value and
+ *     drops the candidate, so Minimal's skills rows and Executive's
+ *     skills rows and publications bullets had NO vertical gap.
  *
  *  4. **The public share link applied no print settings at all**, so a
  *     tightened resume was sent to employers in the old layout.

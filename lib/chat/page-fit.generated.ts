@@ -55,181 +55,181 @@ export const PAGE_FIT_FORMULAS: PageFitFormula[] = [
   {
     "template": "classic",
     "setting": "standard",
-    "fixed": 6,
-    "perRole": 0.74,
-    "perBullet": 0.43,
-    "usable": 9.5,
-    "contentWidthIn": 7,
-    "accuracy": "27/27"
-  },
-  {
-    "template": "classic",
-    "setting": "compact",
-    "fixed": 5.38,
-    "perRole": 0.72,
-    "perBullet": 0.3,
+    "fixed": 5.04,
+    "perRole": 0.63,
+    "perBullet": 0.25,
     "usable": 10,
     "contentWidthIn": 7.5,
     "accuracy": "27/27"
   },
   {
     "template": "classic",
-    "setting": "tightest",
-    "fixed": 5,
-    "perRole": 0.67,
-    "perBullet": 0.21,
-    "usable": 10,
-    "contentWidthIn": 7.5,
-    "accuracy": "27/27"
-  },
-  {
-    "template": "minimal",
-    "setting": "standard",
-    "fixed": 6.25,
-    "perRole": 0.65,
-    "perBullet": 0.46,
-    "usable": 9.5,
-    "contentWidthIn": 7,
-    "accuracy": "27/27"
-  },
-  {
-    "template": "minimal",
     "setting": "compact",
-    "fixed": 5.34,
-    "perRole": 0.58,
-    "perBullet": 0.36,
-    "usable": 10,
-    "contentWidthIn": 7.5,
+    "fixed": 3.94,
+    "perRole": 0.44,
+    "perBullet": 0.16,
+    "usable": 10.3,
+    "contentWidthIn": 7.8,
+    "accuracy": "27/27"
+  },
+  {
+    "template": "classic",
+    "setting": "tightest",
+    "fixed": 3.66,
+    "perRole": 0.41,
+    "perBullet": 0.14,
+    "usable": 10.3,
+    "contentWidthIn": 7.8,
     "accuracy": "26/27"
   },
   {
     "template": "minimal",
-    "setting": "tightest",
-    "fixed": 4.91,
-    "perRole": 0.54,
-    "perBullet": 0.28,
-    "usable": 10,
-    "contentWidthIn": 7.5,
-    "accuracy": "27/27"
-  },
-  {
-    "template": "modern",
     "setting": "standard",
-    "fixed": 6.02,
-    "perRole": 0.7,
-    "perBullet": 0.45,
-    "usable": 9.5,
-    "contentWidthIn": 7,
-    "accuracy": "26/27"
-  },
-  {
-    "template": "modern",
-    "setting": "compact",
-    "fixed": 5.1,
-    "perRole": 0.59,
-    "perBullet": 0.33,
-    "usable": 10,
-    "contentWidthIn": 7.5,
-    "accuracy": "27/27"
-  },
-  {
-    "template": "modern",
-    "setting": "tightest",
-    "fixed": 4.69,
-    "perRole": 0.57,
-    "perBullet": 0.23,
-    "usable": 10,
-    "contentWidthIn": 7.5,
-    "accuracy": "27/27"
-  },
-  {
-    "template": "executive",
-    "setting": "standard",
-    "fixed": 6.62,
-    "perRole": 0.67,
-    "perBullet": 0.51,
-    "usable": 9.5,
-    "contentWidthIn": 7,
-    "accuracy": "26/27"
-  },
-  {
-    "template": "executive",
-    "setting": "compact",
-    "fixed": 5.86,
-    "perRole": 0.59,
-    "perBullet": 0.38,
-    "usable": 10,
-    "contentWidthIn": 7.5,
-    "accuracy": "25/27"
-  },
-  {
-    "template": "executive",
-    "setting": "tightest",
-    "fixed": 5.43,
-    "perRole": 0.54,
-    "perBullet": 0.29,
-    "usable": 10,
-    "contentWidthIn": 7.5,
-    "accuracy": "26/27"
-  },
-  {
-    "template": "creative",
-    "setting": "standard",
-    "fixed": 7.1,
-    "perRole": 0.67,
-    "perBullet": 0.52,
-    "usable": 9.5,
-    "contentWidthIn": 7,
-    "accuracy": "27/27"
-  },
-  {
-    "template": "creative",
-    "setting": "compact",
-    "fixed": 5.98,
+    "fixed": 4.74,
     "perRole": 0.61,
-    "perBullet": 0.4,
+    "perBullet": 0.26,
     "usable": 10,
     "contentWidthIn": 7.5,
     "accuracy": "27/27"
   },
   {
-    "template": "creative",
-    "setting": "tightest",
-    "fixed": 5.54,
-    "perRole": 0.56,
-    "perBullet": 0.31,
-    "usable": 10,
-    "contentWidthIn": 7.5,
-    "accuracy": "25/27"
-  },
-  {
-    "template": "jake",
-    "setting": "standard",
-    "fixed": 6.72,
-    "perRole": 0.7,
-    "perBullet": 0.45,
-    "usable": 9.5,
-    "contentWidthIn": 7,
-    "accuracy": "27/27"
-  },
-  {
-    "template": "jake",
+    "template": "minimal",
     "setting": "compact",
-    "fixed": 6.03,
-    "perRole": 0.6,
+    "fixed": 3.53,
+    "perRole": 0.42,
+    "perBullet": 0.19,
+    "usable": 10.3,
+    "contentWidthIn": 7.8,
+    "accuracy": "27/27"
+  },
+  {
+    "template": "minimal",
+    "setting": "tightest",
+    "fixed": 3.29,
+    "perRole": 0.4,
+    "perBullet": 0.17,
+    "usable": 10.3,
+    "contentWidthIn": 7.8,
+    "accuracy": "27/27"
+  },
+  {
+    "template": "modern",
+    "setting": "standard",
+    "fixed": 5.16,
+    "perRole": 0.63,
+    "perBullet": 0.29,
+    "usable": 10,
+    "contentWidthIn": 7.5,
+    "accuracy": "26/27"
+  },
+  {
+    "template": "modern",
+    "setting": "compact",
+    "fixed": 3.84,
+    "perRole": 0.48,
+    "perBullet": 0.16,
+    "usable": 10.3,
+    "contentWidthIn": 7.8,
+    "accuracy": "27/27"
+  },
+  {
+    "template": "modern",
+    "setting": "tightest",
+    "fixed": 3.56,
+    "perRole": 0.46,
+    "perBullet": 0.14,
+    "usable": 10.3,
+    "contentWidthIn": 7.8,
+    "accuracy": "27/27"
+  },
+  {
+    "template": "executive",
+    "setting": "standard",
+    "fixed": 4.79,
+    "perRole": 0.64,
     "perBullet": 0.29,
     "usable": 10,
     "contentWidthIn": 7.5,
     "accuracy": "27/27"
   },
   {
-    "template": "jake",
-    "setting": "tightest",
-    "fixed": 5.58,
-    "perRole": 0.56,
+    "template": "executive",
+    "setting": "compact",
+    "fixed": 3.69,
+    "perRole": 0.44,
     "perBullet": 0.21,
+    "usable": 10.3,
+    "contentWidthIn": 7.8,
+    "accuracy": "27/27"
+  },
+  {
+    "template": "executive",
+    "setting": "tightest",
+    "fixed": 3.46,
+    "perRole": 0.41,
+    "perBullet": 0.19,
+    "usable": 10.3,
+    "contentWidthIn": 7.8,
+    "accuracy": "27/27"
+  },
+  {
+    "template": "creative",
+    "setting": "standard",
+    "fixed": 4.75,
+    "perRole": 0.64,
+    "perBullet": 0.29,
     "usable": 10,
     "contentWidthIn": 7.5,
+    "accuracy": "27/27"
+  },
+  {
+    "template": "creative",
+    "setting": "compact",
+    "fixed": 3.56,
+    "perRole": 0.44,
+    "perBullet": 0.21,
+    "usable": 10.3,
+    "contentWidthIn": 7.8,
+    "accuracy": "27/27"
+  },
+  {
+    "template": "creative",
+    "setting": "tightest",
+    "fixed": 3.35,
+    "perRole": 0.42,
+    "perBullet": 0.19,
+    "usable": 10.3,
+    "contentWidthIn": 7.8,
+    "accuracy": "27/27"
+  },
+  {
+    "template": "jake",
+    "setting": "standard",
+    "fixed": 5.88,
+    "perRole": 0.64,
+    "perBullet": 0.25,
+    "usable": 10,
+    "contentWidthIn": 7.5,
+    "accuracy": "26/27"
+  },
+  {
+    "template": "jake",
+    "setting": "compact",
+    "fixed": 4.48,
+    "perRole": 0.46,
+    "perBullet": 0.16,
+    "usable": 10.3,
+    "contentWidthIn": 7.8,
+    "accuracy": "27/27"
+  },
+  {
+    "template": "jake",
+    "setting": "tightest",
+    "fixed": 4.16,
+    "perRole": 0.43,
+    "perBullet": 0.14,
+    "usable": 10.3,
+    "contentWidthIn": 7.8,
     "accuracy": "27/27"
   }
 ];
@@ -237,34 +237,34 @@ export const PAGE_FIT_FORMULAS: PageFitFormula[] = [
 /** The largest number of work entries that still printed on one page. */
 export const ROLES_THAT_FIT: Record<string, Record<string, number>> = {
   "classic": {
-    "standard": 1,
-    "compact": 2,
-    "tightest": 3
+    "standard": 3,
+    "compact": 6,
+    "tightest": 7
   },
   "creative": {
-    "standard": 1,
-    "compact": 2,
-    "tightest": 3
+    "standard": 3,
+    "compact": 6,
+    "tightest": 7
   },
   "executive": {
-    "standard": 1,
-    "compact": 2,
-    "tightest": 3
+    "standard": 3,
+    "compact": 6,
+    "tightest": 6
   },
   "jake": {
-    "standard": 1,
-    "compact": 2,
-    "tightest": 3
+    "standard": 3,
+    "compact": 6,
+    "tightest": 7
   },
   "minimal": {
-    "standard": 1,
-    "compact": 2,
-    "tightest": 3
+    "standard": 3,
+    "compact": 6,
+    "tightest": 7
   },
   "modern": {
-    "standard": 1,
-    "compact": 3,
-    "tightest": 4
+    "standard": 3,
+    "compact": 6,
+    "tightest": 7
   }
 };
 
@@ -272,12 +272,12 @@ export const PAGE_FIT_TABLE = `How many roles fit on ONE page (measured — real
 
 | template | default settings | tightened layout | tightest preset |
 |---|---|---|---|
-| Classic | 1 role | 2 roles | 3 roles |
-| Creative | 1 role | 2 roles | 3 roles |
-| Executive | 1 role | 2 roles | 3 roles |
-| Jake | 1 role | 2 roles | 3 roles |
-| Minimal | 1 role | 2 roles | 3 roles |
-| Modern | 1 role | 3 roles | 4 roles |
+| Classic | 3 roles | 6 roles | 7 roles |
+| Creative | 3 roles | 6 roles | 7 roles |
+| Executive | 3 roles | 6 roles | 6 roles |
+| Jake | 3 roles | 6 roles | 7 roles |
+| Minimal | 3 roles | 6 roles | 7 roles |
+| Modern | 3 roles | 6 roles | 7 roles |
 
 That is at three bullets per role. Fewer bullets per role fits more roles; more bullets fits fewer.
 
@@ -290,23 +290,23 @@ pages         = ceil(height_inches / usable_inches_per_page)
 
 | template | setting | fixed | per role | per bullet | usable page |
 |---|---|---|---|---|---|
-| Classic | standard | 6.00in | 0.74in | 0.43in | 9.5in |
-| Classic | compact | 5.38in | 0.72in | 0.30in | 10.0in |
-| Classic | tightest | 5.00in | 0.67in | 0.21in | 10.0in |
-| Minimal | standard | 6.25in | 0.65in | 0.46in | 9.5in |
-| Minimal | compact | 5.34in | 0.58in | 0.36in | 10.0in |
-| Minimal | tightest | 4.91in | 0.54in | 0.28in | 10.0in |
-| Modern | standard | 6.02in | 0.70in | 0.45in | 9.5in |
-| Modern | compact | 5.10in | 0.59in | 0.33in | 10.0in |
-| Modern | tightest | 4.69in | 0.57in | 0.23in | 10.0in |
-| Executive | standard | 6.62in | 0.67in | 0.51in | 9.5in |
-| Executive | compact | 5.86in | 0.59in | 0.38in | 10.0in |
-| Executive | tightest | 5.43in | 0.54in | 0.29in | 10.0in |
-| Creative | standard | 7.10in | 0.67in | 0.52in | 9.5in |
-| Creative | compact | 5.98in | 0.61in | 0.40in | 10.0in |
-| Creative | tightest | 5.54in | 0.56in | 0.31in | 10.0in |
-| Jake | standard | 6.72in | 0.70in | 0.45in | 9.5in |
-| Jake | compact | 6.03in | 0.60in | 0.29in | 10.0in |
-| Jake | tightest | 5.58in | 0.56in | 0.21in | 10.0in |
+| Classic | standard | 5.04in | 0.63in | 0.25in | 10.0in |
+| Classic | compact | 3.94in | 0.44in | 0.16in | 10.3in |
+| Classic | tightest | 3.66in | 0.41in | 0.14in | 10.3in |
+| Minimal | standard | 4.74in | 0.61in | 0.26in | 10.0in |
+| Minimal | compact | 3.53in | 0.42in | 0.19in | 10.3in |
+| Minimal | tightest | 3.29in | 0.40in | 0.17in | 10.3in |
+| Modern | standard | 5.16in | 0.63in | 0.29in | 10.0in |
+| Modern | compact | 3.84in | 0.48in | 0.16in | 10.3in |
+| Modern | tightest | 3.56in | 0.46in | 0.14in | 10.3in |
+| Executive | standard | 4.79in | 0.64in | 0.29in | 10.0in |
+| Executive | compact | 3.69in | 0.44in | 0.21in | 10.3in |
+| Executive | tightest | 3.46in | 0.41in | 0.19in | 10.3in |
+| Creative | standard | 4.75in | 0.64in | 0.29in | 10.0in |
+| Creative | compact | 3.56in | 0.44in | 0.21in | 10.3in |
+| Creative | tightest | 3.35in | 0.42in | 0.19in | 10.3in |
+| Jake | standard | 5.88in | 0.64in | 0.25in | 10.0in |
+| Jake | compact | 4.48in | 0.46in | 0.16in | 10.3in |
+| Jake | tightest | 4.16in | 0.43in | 0.14in | 10.3in |
 
 \`fixed\` is the skeleton — name, contact, summary, skills and education with no job history. Add the other sections from the section table below.`;

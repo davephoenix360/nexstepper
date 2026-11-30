@@ -109,7 +109,7 @@ Classic file's own header says the two files must be changed together.
 `minimal.tsx:333`, `executive.tsx:541` and `executive.tsx:667` use:
 
 ```
-space-y-[var(--resume-item-gap-tight)].5  <- the `.5` modifier
+a `space-y-` utility whose arbitrary value carried a `.5` modifier
 ```
 
 Tailwind does not accept a fractional modifier on an arbitrary value.

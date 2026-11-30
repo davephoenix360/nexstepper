@@ -430,7 +430,7 @@ export function coercePrintSettings(value: unknown): PrintSettings {
  * The keys are the contract consumed by `app/globals.css`:
  *   `--resume-margin`          → `@page { margin }`
  *   `--resume-paper-size`      → `@page { size }`
- *   `--resume-paper-width`     → the paper container's `max-w-[…]`
+ *   `--resume-paper-width`     → the paper container's max-width
  *   `--resume-line-height`     → `.printable { line-height }`
  *   `--resume-font-size`       → `.printable { font-size }`
  *   `--resume-section-spacing` → between <section>s

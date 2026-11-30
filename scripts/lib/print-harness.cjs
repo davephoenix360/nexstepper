@@ -192,37 +192,37 @@ function resolvePlaywright() {
  */
 const SETTINGS = {
   standard: {
-    margin: 0.75,
-    lineHeight: 1.4,
-    fontSize: 11,
-    sectionSpacing: 1.25,
-    itemSpacing: 0.875,
+    margin: 0.5,
+    lineHeight: 1.3,
+    fontSize: 10.5,
+    sectionSpacing: 0.75,
+    itemSpacing: 0.625,
     headingGap: 0.375,
     entryGap: 0.2,
     bulletGap: 0.1,
     headerGap: 1
   },
   compact: {
-    margin: 0.5,
-    lineHeight: 1.2,
-    fontSize: 11,
-    sectionSpacing: 0.75,
-    itemSpacing: 0.5,
-    headingGap: 0.375,
-    entryGap: 0.2,
-    bulletGap: 0.1,
-    headerGap: 1
+    margin: 0.35,
+    lineHeight: 1.15,
+    fontSize: 9.5,
+    sectionSpacing: 0.4,
+    itemSpacing: 0.4,
+    headingGap: 0.2,
+    entryGap: 0.125,
+    bulletGap: 0.05,
+    headerGap: 0.5
   },
   tightest: {
-    margin: 0.5,
-    lineHeight: 1.2,
-    fontSize: 10,
-    sectionSpacing: 0.75,
-    itemSpacing: 0.5,
-    headingGap: 0.375,
-    entryGap: 0.2,
-    bulletGap: 0.1,
-    headerGap: 1
+    margin: 0.35,
+    lineHeight: 1.15,
+    fontSize: 8.5,
+    sectionSpacing: 0.4,
+    itemSpacing: 0.4,
+    headingGap: 0.2,
+    entryGap: 0.125,
+    bulletGap: 0.05,
+    headerGap: 0.5
   }
 };
 

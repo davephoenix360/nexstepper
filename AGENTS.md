@@ -148,8 +148,9 @@ write a `docs/drift/` memo if the update is non-trivial (see "Drift
 audit" below).
 
 **Now (in flight)** — `main` is at `2a840b4` **locally and NOT pushed**
-(`origin/main` is still `d0e2056`). Four commits are waiting on a push:
-the **measured inline ATS issues** batch (`a1e09c3` … `2a840b4`) — a weak
+(`origin/main` is still `d0e2056`). Two batches are waiting on a push:
+
+1. **The measured inline ATS issues** (`a1e09c3` … `2a840b4`) — a weak
 summary, headline, skills block, projects section or work bullet now
 carries an inline attention icon that names the measurement and hands the
 exact leaf to Scout in one click. It was merged into `main` locally with
@@ -157,6 +158,20 @@ exact leaf to Scout in one click. It was merged into `main` locally with
 cases across 205 files — 2658 passed, 4 skipped, 0 failed — typecheck
 clean, lint 0 errors, build green with all 27 routes). Drift memo:
 `docs/drift/2026-11-25-measured-inline-ats-issues.md`.
+
+2. **Free-form print spacing** — branch `feat/freeform-print-spacing`,
+also local-only. The five three-way print presets become **nine free
+numeric controls** on continuous ranges (margin, font size, line height,
+section / item / heading / entry / bullet / header spacing) plus
+**Letter / A4 paper size**. The four gaps that had no control at all now
+have one, and the shipped defaults are **tighter across the board**. It
+also closes four verified defects: Jake and Classic's print path ignored
+the Section spacing control, three spacing classes produced no CSS at
+all (so Minimal's and Executive's skill rows had **no gap**), and the
+public share link applied **no print settings whatsoever**. Measured
+result: the default layout now fits **3–4 roles on one page where the old
+default fit 1–2** — roughly double, across every template. Drift memo:
+`docs/drift/2026-11-30-freeform-print-spacing.md`.
 
 Everything before that is **pushed and live**: `d0e2056` (PR #228 — staged
 Free chat routing), `9c4843d` (PR #227 — inline bullet issues and the
@@ -3212,6 +3227,42 @@ And **paint the CANVAS, not just the elements.** `background: white` on
 `html`/`body`/the wrappers changes what the DOM paints; the UA's print
 canvas is a separate thing that follows `color-scheme`. Both have to be
 set.
+
+### 17. Tailwind scans your Markdown — a bracketed placeholder is a broken build
+
+Tailwind v4 extracts class candidates from **every file in the project**,
+Markdown included. A plan or drift memo that writes a utility in the
+elaborate form — a bracketed value with a literal ellipsis standing in
+for "any value" — becomes a **real candidate** with an unresolvable
+value. Tailwind then emits a placeholder rule whose selector ends in a
+bracketed ellipsis and whose declaration value is an ellipsis, which is
+**not valid CSS**.
+
+(The snippet is described rather than shown, on purpose: showing it
+would put the broken candidate back into this file.)
+
+The production build survived it, but the dev server failed with
+`Parsing CSS source code failed … Unexpected token Ident("…")` and every
+page 500'd. It cost an hour on 2026-11-30, and it bit TWICE in one
+session — once in a plan document and again in the drift memo written
+afterwards, in the same shape.
+
+The same mechanism is why an **invalid class is silence, not an error**:
+`space-y-` with a fractional modifier on an arbitrary value is dropped
+by Tailwind, so three templates rendered rows with **no vertical gap**
+and nothing said so. A dropped candidate does not fail the build.
+
+**Two rules:**
+
+1. **In prose, write the RESOLVABLE form.** A candidate whose value is
+   a real `var()` or a real length compiles fine, so a documentation
+   example that uses a real value is harmless. Write
+   `max-w-[var(--resume-paper-width)]`, not a bracketed ellipsis.
+2. **Assert the built stylesheet, not the class list.** The test that
+   catches a dropped candidate reads the **emitted CSS** and asserts a
+   rule exists for every variable the templates use — not that the
+   source contains the class. See
+   `tests/unit/print/template-spacing-contract.test.ts`.
 
 ## Folder structure (current + planned)
 

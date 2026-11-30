@@ -201,7 +201,7 @@ describe('printSettingsSchema', () => {
       sectionSpacing: 0.75,
       itemSpacing: 0.625,
       headingGap: 0.375,
-      entryGap: 0.1875,
+      entryGap: 0.2,
       bulletGap: 0.1,
       headerGap: 1
     });
@@ -347,7 +347,7 @@ describe('printSettingsToCssVars', () => {
       '--resume-section-spacing': '0.75rem',
       '--resume-item-spacing': '0.625rem',
       '--resume-heading-gap': '0.375rem',
-      '--resume-entry-gap': '0.1875rem',
+      '--resume-entry-gap': '0.2rem',
       '--resume-bullet-gap': '0.1rem',
       '--resume-header-gap': '1rem'
     });

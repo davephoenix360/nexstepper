@@ -34,292 +34,289 @@ export const SECTION_SPACE_DATA: SectionSpaceEntry[] = [
   {
     "template": "classic",
     "setting": "standard",
-    "usableInches": 9.5,
-    "totalInches": 21.34,
-    "headerInches": 2.8,
-    "sectionInches": {
-      "experience": 6.33,
-      "projects": 2.79,
-      "awards": 1.88,
-      "skills": 1.87,
-      "languages": 1.3,
-      "volunteer": 1.24,
-      "education": 1.17,
-      "interests": 1.02,
-      "certificates": 0.94
-    }
-  },
-  {
-    "template": "classic",
-    "setting": "compact",
     "usableInches": 10,
-    "totalInches": 18.35,
-    "headerInches": 2.57,
-    "sectionInches": {
-      "experience": 5.03,
-      "projects": 2.49,
-      "awards": 1.66,
-      "skills": 1.57,
-      "languages": 1.12,
-      "volunteer": 1.11,
-      "education": 1.06,
-      "interests": 0.89,
-      "certificates": 0.85
-    }
-  },
-  {
-    "template": "classic",
-    "setting": "tightest",
-    "usableInches": 10,
-    "totalInches": 16.53,
-    "headerInches": 2.28,
-    "sectionInches": {
-      "experience": 4.18,
-      "projects": 2.32,
-      "awards": 1.55,
-      "skills": 1.47,
-      "volunteer": 1.05,
-      "languages": 1.05,
-      "education": 0.99,
-      "interests": 0.84,
-      "certificates": 0.8
-    }
-  },
-  {
-    "template": "minimal",
-    "setting": "standard",
-    "usableInches": 9.5,
-    "totalInches": 15.49,
-    "headerInches": 2.38,
-    "sectionInches": {
-      "experience": 6.46,
-      "projects": 2.75,
-      "skills": 1.55,
-      "volunteer": 1.19,
-      "education": 1.16
-    }
-  },
-  {
-    "template": "minimal",
-    "setting": "compact",
-    "usableInches": 10,
-    "totalInches": 12.9,
-    "headerInches": 2.2,
-    "sectionInches": {
-      "experience": 5.17,
-      "projects": 2.29,
-      "skills": 1.3,
-      "volunteer": 0.99,
-      "education": 0.95
-    }
-  },
-  {
-    "template": "minimal",
-    "setting": "tightest",
-    "usableInches": 10,
-    "totalInches": 11.27,
-    "headerInches": 1.97,
+    "totalInches": 16.71,
+    "headerInches": 2.31,
     "sectionInches": {
       "experience": 4.21,
-      "projects": 2.11,
-      "skills": 1.19,
-      "volunteer": 0.92,
-      "education": 0.87
+      "projects": 2.41,
+      "awards": 1.58,
+      "skills": 1.54,
+      "languages": 1.06,
+      "volunteer": 1.03,
+      "education": 0.98,
+      "interests": 0.82,
+      "certificates": 0.77
     }
   },
   {
-    "template": "modern",
-    "setting": "standard",
-    "usableInches": 9.5,
-    "totalInches": 19.94,
-    "headerInches": 2.99,
-    "sectionInches": {
-      "experience": 6.41,
-      "projects": 2.76,
-      "skills": 1.87,
-      "awards": 1.4,
-      "volunteer": 1.21,
-      "education": 0.95,
-      "certificates": 0.91,
-      "languages": 0.72,
-      "interests": 0.72
-    }
-  },
-  {
-    "template": "modern",
+    "template": "classic",
     "setting": "compact",
-    "usableInches": 10,
-    "totalInches": 16.14,
-    "headerInches": 2.65,
+    "usableInches": 10.3,
+    "totalInches": 12.57,
+    "headerInches": 1.9,
     "sectionInches": {
-      "experience": 4.87,
+      "experience": 2.91,
+      "projects": 1.88,
+      "awards": 1.22,
+      "skills": 1.16,
+      "languages": 0.79,
+      "volunteer": 0.78,
+      "education": 0.75,
+      "interests": 0.61,
+      "certificates": 0.57
+    }
+  },
+  {
+    "template": "classic",
+    "setting": "tightest",
+    "usableInches": 10.3,
+    "totalInches": 11.55,
+    "headerInches": 1.79,
+    "sectionInches": {
+      "experience": 2.65,
+      "projects": 1.72,
+      "awards": 1.1,
+      "skills": 1.06,
+      "languages": 0.73,
+      "volunteer": 0.72,
+      "education": 0.69,
+      "interests": 0.56,
+      "certificates": 0.53
+    }
+  },
+  {
+    "template": "minimal",
+    "setting": "standard",
+    "usableInches": 10,
+    "totalInches": 12.06,
+    "headerInches": 2.03,
+    "sectionInches": {
+      "experience": 4.25,
       "projects": 2.31,
-      "skills": 1.48,
-      "awards": 1.14,
-      "volunteer": 1,
-      "education": 0.79,
+      "skills": 1.52,
+      "volunteer": 0.99,
+      "education": 0.96
+    }
+  },
+  {
+    "template": "minimal",
+    "setting": "compact",
+    "usableInches": 10.3,
+    "totalInches": 9.04,
+    "headerInches": 1.57,
+    "sectionInches": {
+      "experience": 3.11,
+      "projects": 1.77,
+      "skills": 1.13,
+      "volunteer": 0.74,
+      "education": 0.72
+    }
+  },
+  {
+    "template": "minimal",
+    "setting": "tightest",
+    "usableInches": 10.3,
+    "totalInches": 8.36,
+    "headerInches": 1.54,
+    "sectionInches": {
+      "experience": 2.84,
+      "projects": 1.62,
+      "skills": 1.03,
+      "volunteer": 0.67,
+      "education": 0.66
+    }
+  },
+  {
+    "template": "modern",
+    "setting": "standard",
+    "usableInches": 10,
+    "totalInches": 15.94,
+    "headerInches": 2.67,
+    "sectionInches": {
+      "experience": 4.62,
+      "projects": 2.35,
+      "skills": 1.53,
+      "awards": 1.15,
+      "volunteer": 0.99,
+      "education": 0.77,
       "certificates": 0.74,
-      "languages": 0.58,
-      "interests": 0.58
+      "languages": 0.56,
+      "interests": 0.56
+    }
+  },
+  {
+    "template": "modern",
+    "setting": "compact",
+    "usableInches": 10.3,
+    "totalInches": 11.51,
+    "headerInches": 2.01,
+    "sectionInches": {
+      "experience": 3.02,
+      "projects": 1.8,
+      "skills": 1.15,
+      "awards": 0.86,
+      "volunteer": 0.74,
+      "education": 0.57,
+      "certificates": 0.54,
+      "languages": 0.41,
+      "interests": 0.41
     }
   },
   {
     "template": "modern",
     "setting": "tightest",
-    "usableInches": 10,
-    "totalInches": 14.18,
-    "headerInches": 2.33,
+    "usableInches": 10.3,
+    "totalInches": 10.61,
+    "headerInches": 1.96,
     "sectionInches": {
-      "experience": 3.83,
-      "projects": 2.14,
-      "skills": 1.38,
-      "awards": 1.05,
-      "volunteer": 0.94,
-      "education": 0.73,
-      "certificates": 0.7,
-      "languages": 0.54,
-      "interests": 0.54
+      "experience": 2.8,
+      "projects": 1.64,
+      "skills": 1.04,
+      "awards": 0.78,
+      "volunteer": 0.67,
+      "education": 0.52,
+      "certificates": 0.48,
+      "languages": 0.36,
+      "interests": 0.36
     }
   },
   {
     "template": "executive",
     "setting": "standard",
-    "usableInches": 9.5,
-    "totalInches": 16.44,
-    "headerInches": 2.25,
-    "sectionInches": {
-      "experience": 7.03,
-      "projects": 2.84,
-      "skills": 1.61,
-      "volunteer": 1.26,
-      "education": 1,
-      "publications": 0.45
-    }
-  },
-  {
-    "template": "executive",
-    "setting": "compact",
     "usableInches": 10,
-    "totalInches": 13.61,
-    "headerInches": 2.3,
+    "totalInches": 12.6,
+    "headerInches": 2.16,
     "sectionInches": {
-      "experience": 5.4,
-      "projects": 2.36,
-      "skills": 1.34,
+      "experience": 4.62,
+      "projects": 2.39,
+      "skills": 1.56,
       "volunteer": 1.05,
-      "education": 0.82,
-      "publications": 0.34
+      "education": 0.82
+    }
+  },
+  {
+    "template": "executive",
+    "setting": "compact",
+    "usableInches": 10.3,
+    "totalInches": 9.61,
+    "headerInches": 1.79,
+    "sectionInches": {
+      "experience": 3.4,
+      "projects": 1.84,
+      "skills": 1.17,
+      "volunteer": 0.79,
+      "education": 0.62
     }
   },
   {
     "template": "executive",
     "setting": "tightest",
-    "usableInches": 10,
-    "totalInches": 12.08,
-    "headerInches": 1.95,
+    "usableInches": 10.3,
+    "totalInches": 8.86,
+    "headerInches": 1.71,
     "sectionInches": {
-      "experience": 4.58,
-      "projects": 2.2,
-      "skills": 1.25,
-      "volunteer": 0.99,
-      "education": 0.78,
-      "publications": 0.33
+      "experience": 3.09,
+      "projects": 1.68,
+      "skills": 1.08,
+      "volunteer": 0.72,
+      "education": 0.58
     }
   },
   {
     "template": "creative",
     "setting": "standard",
-    "usableInches": 9.5,
-    "totalInches": 17.11,
-    "headerInches": 2.3,
-    "sectionInches": {
-      "experience": 7.05,
-      "projects": 3.35,
-      "skills": 2.12,
-      "volunteer": 1.27,
-      "education": 1.02
-    }
-  },
-  {
-    "template": "creative",
-    "setting": "compact",
     "usableInches": 10,
-    "totalInches": 14.19,
-    "headerInches": 2.13,
-    "sectionInches": {
-      "experience": 5.65,
-      "projects": 2.77,
-      "skills": 1.74,
-      "volunteer": 1.06,
-      "education": 0.84
-    }
-  },
-  {
-    "template": "creative",
-    "setting": "tightest",
-    "usableInches": 10,
-    "totalInches": 12.46,
-    "headerInches": 1.83,
+    "totalInches": 12.57,
+    "headerInches": 1.99,
     "sectionInches": {
       "experience": 4.58,
-      "projects": 2.6,
-      "skills": 1.66,
-      "volunteer": 1,
+      "projects": 2.44,
+      "skills": 1.76,
+      "volunteer": 1.01,
       "education": 0.79
     }
   },
   {
+    "template": "creative",
+    "setting": "compact",
+    "usableInches": 10.3,
+    "totalInches": 9.5,
+    "headerInches": 1.46,
+    "sectionInches": {
+      "experience": 3.37,
+      "projects": 1.92,
+      "skills": 1.39,
+      "volunteer": 0.77,
+      "education": 0.59
+    }
+  },
+  {
+    "template": "creative",
+    "setting": "tightest",
+    "usableInches": 10.3,
+    "totalInches": 8.81,
+    "headerInches": 1.41,
+    "sectionInches": {
+      "experience": 3.1,
+      "projects": 1.76,
+      "skills": 1.29,
+      "volunteer": 0.71,
+      "education": 0.54
+    }
+  },
+  {
     "template": "jake",
     "setting": "standard",
-    "usableInches": 9.5,
-    "totalInches": 21.8,
-    "headerInches": 2.83,
+    "usableInches": 10,
+    "totalInches": 17.28,
+    "headerInches": 2.55,
     "sectionInches": {
-      "experience": 6.46,
-      "projects": 2.38,
-      "skills": 1.91,
-      "awards": 1.84,
-      "education": 1.75,
-      "languages": 1.34,
-      "volunteer": 1.26,
-      "interests": 1.05,
-      "certificates": 0.98
+      "experience": 4.26,
+      "projects": 2.02,
+      "skills": 1.58,
+      "awards": 1.57,
+      "education": 1.5,
+      "languages": 1.1,
+      "volunteer": 1.04,
+      "interests": 0.85,
+      "certificates": 0.81
     }
   },
   {
     "template": "jake",
     "setting": "compact",
-    "usableInches": 10,
-    "totalInches": 18.15,
-    "headerInches": 2.53,
+    "usableInches": 10.3,
+    "totalInches": 12.93,
+    "headerInches": 1.99,
     "sectionInches": {
-      "experience": 4.63,
-      "projects": 2.07,
-      "awards": 1.63,
-      "skills": 1.61,
-      "education": 1.57,
-      "languages": 1.16,
-      "volunteer": 1.13,
-      "interests": 0.93,
-      "certificates": 0.89
+      "experience": 3,
+      "projects": 1.54,
+      "awards": 1.2,
+      "skills": 1.19,
+      "education": 1.18,
+      "languages": 0.82,
+      "volunteer": 0.78,
+      "interests": 0.63,
+      "certificates": 0.6
     }
   },
   {
     "template": "jake",
     "setting": "tightest",
-    "usableInches": 10,
-    "totalInches": 16.47,
-    "headerInches": 2.28,
+    "usableInches": 10.3,
+    "totalInches": 11.88,
+    "headerInches": 1.83,
     "sectionInches": {
-      "experience": 3.95,
-      "projects": 1.93,
-      "skills": 1.5,
-      "awards": 1.5,
-      "education": 1.46,
-      "languages": 1.08,
-      "volunteer": 1.06,
-      "interests": 0.88,
-      "certificates": 0.83
+      "experience": 2.74,
+      "projects": 1.41,
+      "awards": 1.1,
+      "skills": 1.09,
+      "education": 1.09,
+      "languages": 0.75,
+      "volunteer": 0.72,
+      "interests": 0.59,
+      "certificates": 0.56
     }
   }
 ];
@@ -329,68 +326,67 @@ One page of Letter at these settings holds 9.5 inches of content (11in page minu
 
 | template | section | inches |
 |---|---|---|
-| Classic | _usable page_ | 9.5 |
-| Classic | Header (name, contact, summary) | 2.80 |
-| Classic | Experience | 6.33 |
-| Classic | Projects | 2.79 |
-| Classic | Awards | 1.88 |
-| Classic | Skills | 1.87 |
-| Classic | Languages | 1.30 |
-| Classic | Volunteer | 1.24 |
-| Classic | Education | 1.17 |
-| Classic | Interests | 1.02 |
-| Classic | Certificates | 0.94 |
-| Classic | _total for this sample_ | 21.34 |
-| Creative | _usable page_ | 9.5 |
-| Creative | Header (name, contact, summary) | 2.30 |
-| Creative | Experience | 7.05 |
-| Creative | Projects | 3.35 |
-| Creative | Skills | 2.12 |
-| Creative | Volunteer | 1.27 |
-| Creative | Education | 1.02 |
-| Creative | _total for this sample_ | 17.11 |
-| Executive | _usable page_ | 9.5 |
-| Executive | Header (name, contact, summary) | 2.25 |
-| Executive | Experience | 7.03 |
-| Executive | Projects | 2.84 |
-| Executive | Skills | 1.61 |
-| Executive | Volunteer | 1.26 |
-| Executive | Education | 1.00 |
-| Executive | Publications | 0.45 |
-| Executive | _total for this sample_ | 16.44 |
-| Jake | _usable page_ | 9.5 |
-| Jake | Header (name, contact, summary) | 2.83 |
-| Jake | Experience | 6.46 |
-| Jake | Projects | 2.38 |
-| Jake | Skills | 1.91 |
-| Jake | Awards | 1.84 |
-| Jake | Education | 1.75 |
-| Jake | Languages | 1.34 |
-| Jake | Volunteer | 1.26 |
-| Jake | Interests | 1.05 |
-| Jake | Certificates | 0.98 |
-| Jake | _total for this sample_ | 21.80 |
-| Minimal | _usable page_ | 9.5 |
-| Minimal | Header (name, contact, summary) | 2.38 |
-| Minimal | Experience | 6.46 |
-| Minimal | Projects | 2.75 |
-| Minimal | Skills | 1.55 |
-| Minimal | Volunteer | 1.19 |
-| Minimal | Education | 1.16 |
-| Minimal | _total for this sample_ | 15.49 |
-| Modern | _usable page_ | 9.5 |
-| Modern | Header (name, contact, summary) | 2.99 |
-| Modern | Experience | 6.41 |
-| Modern | Projects | 2.76 |
-| Modern | Skills | 1.87 |
-| Modern | Awards | 1.40 |
-| Modern | Volunteer | 1.21 |
-| Modern | Education | 0.95 |
-| Modern | Certificates | 0.91 |
-| Modern | Languages | 0.72 |
-| Modern | Interests | 0.72 |
-| Modern | _total for this sample_ | 19.94 |
+| Classic | _usable page_ | 10 |
+| Classic | Header (name, contact, summary) | 2.31 |
+| Classic | Experience | 4.21 |
+| Classic | Projects | 2.41 |
+| Classic | Awards | 1.58 |
+| Classic | Skills | 1.54 |
+| Classic | Languages | 1.06 |
+| Classic | Volunteer | 1.03 |
+| Classic | Education | 0.98 |
+| Classic | Interests | 0.82 |
+| Classic | Certificates | 0.77 |
+| Classic | _total for this sample_ | 16.71 |
+| Creative | _usable page_ | 10 |
+| Creative | Header (name, contact, summary) | 1.99 |
+| Creative | Experience | 4.58 |
+| Creative | Projects | 2.44 |
+| Creative | Skills | 1.76 |
+| Creative | Volunteer | 1.01 |
+| Creative | Education | 0.79 |
+| Creative | _total for this sample_ | 12.57 |
+| Executive | _usable page_ | 10 |
+| Executive | Header (name, contact, summary) | 2.16 |
+| Executive | Experience | 4.62 |
+| Executive | Projects | 2.39 |
+| Executive | Skills | 1.56 |
+| Executive | Volunteer | 1.05 |
+| Executive | Education | 0.82 |
+| Executive | _total for this sample_ | 12.60 |
+| Jake | _usable page_ | 10 |
+| Jake | Header (name, contact, summary) | 2.55 |
+| Jake | Experience | 4.26 |
+| Jake | Projects | 2.02 |
+| Jake | Skills | 1.58 |
+| Jake | Awards | 1.57 |
+| Jake | Education | 1.50 |
+| Jake | Languages | 1.10 |
+| Jake | Volunteer | 1.04 |
+| Jake | Interests | 0.85 |
+| Jake | Certificates | 0.81 |
+| Jake | _total for this sample_ | 17.28 |
+| Minimal | _usable page_ | 10 |
+| Minimal | Header (name, contact, summary) | 2.03 |
+| Minimal | Experience | 4.25 |
+| Minimal | Projects | 2.31 |
+| Minimal | Skills | 1.52 |
+| Minimal | Volunteer | 0.99 |
+| Minimal | Education | 0.96 |
+| Minimal | _total for this sample_ | 12.06 |
+| Modern | _usable page_ | 10 |
+| Modern | Header (name, contact, summary) | 2.67 |
+| Modern | Experience | 4.62 |
+| Modern | Projects | 2.35 |
+| Modern | Skills | 1.53 |
+| Modern | Awards | 1.15 |
+| Modern | Volunteer | 0.99 |
+| Modern | Education | 0.77 |
+| Modern | Certificates | 0.74 |
+| Modern | Languages | 0.56 |
+| Modern | Interests | 0.56 |
+| Modern | _total for this sample_ | 15.94 |
 
 The sample is a 3-role resume with 3 bullets each and every section populated, so the per-section figures are for a typical populated section — a bigger section takes more. Use these to estimate, and say "about" rather than promising an exact page count.
 
-Hiding a section costs the user NOTHING — the content stays in their resume and stays editable, it just does not appear in the PDF. That makes it the cheapest lever for fitting a page, and it should be offered BEFORE cutting their work. Tightening the layout (compact margin + compact line height and spacing) buys about 3.1 inches on this sample resume. Cutting content is the expensive option and needs their sign-off.`;
+Hiding a section costs the user NOTHING — the content stays in their resume and stays editable, it just does not appear in the PDF. That makes it the cheapest lever for fitting a page, and it should be offered BEFORE cutting their work. Tightening the layout (compact margin + compact line height and spacing) buys about 3.7 inches on this sample resume. Cutting content is the expensive option and needs their sign-off.`;

@@ -1,7 +1,4 @@
-import {
-  LEGACY_PRESET_VALUES,
-  type PrintSettings
-} from '@/lib/print-settings';
+import type { PrintSettings } from '@/lib/print-settings';
 import type { ResumeData } from '@/lib/resume-schema';
 
 import {
@@ -60,13 +57,17 @@ export const PAGE_FIT_SETTINGS: PageFitSetting[] = ['standard', 'compact', 'tigh
 /**
  * The measured layouts, as concrete numbers.
  *
- * These are the exact settings each measured page-count table was
- * produced with. The estimator rounds a user's free-form settings onto
- * the nearest one of these, so they must match the harness's
- * `SETTINGS` map exactly — a test asserts that they do.
+ * These are the product's OWN layouts, not abstract presets:
  *
- * `standard` is the shipped default layout, `compact` is tighter and
- * `tightest` is the tightest that still reads.
+ *   `standard`  — the shipped DEFAULT settings, so the most common
+ *                  resume in the product is a layout that was measured.
+ *   `compact`   — the shipped TIGHT preset.
+ *   `tightest`  — the tight preset with a smaller body type.
+ *
+ * The measured page-count tables were produced with exactly these
+ * numbers (the harness's `SETTINGS` map mirrors this one, and a test
+ * asserts they agree), so the estimator describes the layouts the
+ * product actually offers.
  */
 export interface PageFitLayout {
   margin: number;
@@ -78,25 +79,25 @@ export interface PageFitLayout {
 
 export const PAGE_FIT_LAYOUTS: Record<PageFitSetting, PageFitLayout> = {
   standard: {
-    margin: 0.75,
-    lineHeight: 1.4,
-    fontSize: 11,
-    sectionSpacing: 1.25,
-    itemSpacing: 0.875
+    margin: 0.5,
+    lineHeight: 1.3,
+    fontSize: 10.5,
+    sectionSpacing: 0.75,
+    itemSpacing: 0.625
   },
   compact: {
-    margin: 0.5,
-    lineHeight: 1.2,
-    fontSize: 11,
-    sectionSpacing: 0.75,
-    itemSpacing: 0.5
+    margin: 0.35,
+    lineHeight: 1.15,
+    fontSize: 9.5,
+    sectionSpacing: 0.4,
+    itemSpacing: 0.4
   },
   tightest: {
-    margin: 0.5,
-    lineHeight: 1.2,
-    fontSize: 10,
-    sectionSpacing: 0.75,
-    itemSpacing: 0.5
+    margin: 0.35,
+    lineHeight: 1.15,
+    fontSize: 8.5,
+    sectionSpacing: 0.4,
+    itemSpacing: 0.4
   }
 };
 
@@ -132,35 +133,29 @@ const OPTIONAL_SECTIONS: Array<{ slug: string; label: string }> = [
  * counts as "tight" (0), and the value at or below which it counts as
  * "standard" (1). Above that it is "loose" (2).
  *
- * These come from the LEGACY preset values, because those are what the
- * measured layouts were built from: `compact` (or `small`, for font
- * size) was the tight end and `standard` was the middle, with
- * `generous` / `relaxed` / `large` above it. Deriving the thresholds
- * from the legacy map keeps the estimator's rounding identical to what
- * it was when the settings were still presets.
+ * The tight bound is the SMALLER of the two tightest measured layouts,
+ * so both of them land in bucket 0, and the standard bound is the
+ * standard measured layout's own value, so it lands in bucket 1. That
+ * is what makes the three measured layouts distinguishable from each
+ * other — and it is why `tightest` differs from `compact` in the body
+ * size only: a knob where the two tightest layouts shared a value
+ * would give them the same bucket on every knob.
+ *
+ * The thresholds are DERIVED from the measured layouts rather than
+ * hand-written, so the estimator can never disagree with the tables.
  */
-const DENSITY_THRESHOLDS: Record<string, [number, number]> = {
-  margin: [
-    LEGACY_PRESET_VALUES.margin.compact,
-    LEGACY_PRESET_VALUES.margin.standard
-  ],
-  lineHeight: [
-    LEGACY_PRESET_VALUES.lineHeight.compact,
-    LEGACY_PRESET_VALUES.lineHeight.standard
-  ],
-  fontSize: [
-    LEGACY_PRESET_VALUES.fontSize.small,
-    LEGACY_PRESET_VALUES.fontSize.standard
-  ],
-  sectionSpacing: [
-    LEGACY_PRESET_VALUES.sectionSpacing.compact,
-    LEGACY_PRESET_VALUES.sectionSpacing.standard
-  ],
-  itemSpacing: [
-    LEGACY_PRESET_VALUES.itemSpacing.compact,
-    LEGACY_PRESET_VALUES.itemSpacing.standard
-  ]
-};
+const DENSITY_THRESHOLDS: Record<string, [number, number]> = Object.fromEntries(
+  DENSITY_KEYS.map((key) => [
+    key,
+    [
+      Math.min(
+        PAGE_FIT_LAYOUTS.compact[key],
+        PAGE_FIT_LAYOUTS.tightest[key]
+      ),
+      PAGE_FIT_LAYOUTS.standard[key]
+    ]
+  ])
+);
 
 /**
  * How far each knob is from its "tight" end.
@@ -178,12 +173,23 @@ function densityVector(settings: PrintSettings): number[] {
   });
 }
 
-/** The measured presets, as density vectors. */
-const PRESET_VECTORS: Record<PageFitSetting, number[]> = {
-  standard: [1, 1, 1, 1, 1],
-  compact: [0, 0, 1, 0, 0],
-  tightest: [0, 0, 0, 0, 0]
-};
+/**
+ * The measured presets, as density vectors — computed from the
+ * measured layouts themselves, so a layout change cannot leave a
+ * hand-written vector behind.
+ */
+const PRESET_VECTORS: Record<PageFitSetting, number[]> = Object.fromEntries(
+  PAGE_FIT_SETTINGS.map((preset) => [
+    preset,
+    DENSITY_KEYS.map((key) => {
+      const value = PAGE_FIT_LAYOUTS[preset][key];
+      const [tight, standard] = DENSITY_THRESHOLDS[key];
+      if (value <= tight) return 0;
+      if (value <= standard) return 1;
+      return 2;
+    })
+  ])
+) as Record<PageFitSetting, number[]>;
 
 /**
  * Pick the measured preset that best matches a user's actual settings.

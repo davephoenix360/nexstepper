@@ -111,10 +111,13 @@ describe('Design Lab: print-settings panel (verification surface)', () => {
     expect(CLIENT).toMatch(/printSettingsToCssVars\(/);
   });
 
-  it('exposes the four presets the editor popover ships', () => {
-    expect(CLIENT).toMatch(/MARGIN_PRESETS/);
-    expect(CLIENT).toMatch(/LINE_HEIGHT_PRESETS/);
-    expect(CLIENT).toMatch(/FONT_SIZE_PRESETS/);
-    expect(CLIENT).toMatch(/SECTION_SPACING_PRESETS/);
+  it('exposes every numeric knob the editor popover ships', () => {
+    // The panel used to offer three-way presets. The settings are free
+    // numbers now, so the panel renders one control per knob from the
+    // shared knob spec — and the spec is what the sliders, the ranges
+    // and the clamping all read.
+    expect(CLIENT).toMatch(/NUMERIC_SETTING_KEYS/);
+    expect(CLIENT).toMatch(/SETTING_KNOBS/);
+    expect(CLIENT).toMatch(/clampSetting/);
   });
 });

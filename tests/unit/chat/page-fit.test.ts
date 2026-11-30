@@ -62,6 +62,52 @@ const SETTINGS_BY_PRESET: Record<string, PrintSettings> = Object.fromEntries(
   ])
 );
 
+describe('the measurement harness and the estimator agree', () => {
+  const HARNESS = readFileSync(
+    resolve(process.cwd(), 'scripts/lib/print-harness.cjs'),
+    'utf8'
+  );
+
+  it('the harness measures exactly the layouts the estimator reasons about', () => {
+    // The measured tables were produced by the harness. If the two
+    // disagree, the estimator describes layouts that were never
+    // measured — and it reports "about N pages" with no idea how wrong
+    // it is. This is the same failure as the Jev corpus fixture: an
+    // accuracy record that no longer describes the code.
+    for (const [preset, layout] of Object.entries(PAGE_FIT_LAYOUTS)) {
+      const start = HARNESS.indexOf(`  ${preset}: {`);
+      expect(start, `the harness should define the ${preset} layout`).toBeGreaterThan(-1);
+      const block = HARNESS.slice(start, HARNESS.indexOf('\n  }', start));
+      for (const [key, value] of Object.entries(layout)) {
+        expect(
+          block,
+          `the harness's ${preset} layout should set ${key} to ${value}`
+        ).toContain(`${key}: ${value}`);
+      }
+    }
+  });
+
+  it('the standard measured layout IS the shipped default', () => {
+    // The most common resume in the product is one with no stored
+    // settings, so the "standard" measured layout has to be the
+    // shipped defaults — otherwise the estimator's most-used case
+    // describes a layout nobody prints.
+    expect(PAGE_FIT_LAYOUTS.standard.margin).toBe(DEFAULT_PRINT_SETTINGS.margin);
+    expect(PAGE_FIT_LAYOUTS.standard.fontSize).toBe(
+      DEFAULT_PRINT_SETTINGS.fontSize
+    );
+    expect(PAGE_FIT_LAYOUTS.standard.lineHeight).toBe(
+      DEFAULT_PRINT_SETTINGS.lineHeight
+    );
+    expect(PAGE_FIT_LAYOUTS.standard.sectionSpacing).toBe(
+      DEFAULT_PRINT_SETTINGS.sectionSpacing
+    );
+    expect(PAGE_FIT_LAYOUTS.standard.itemSpacing).toBe(
+      DEFAULT_PRINT_SETTINGS.itemSpacing
+    );
+  });
+});
+
 function realPages(
   template: string,
   setting: string,
@@ -124,9 +170,15 @@ describe('PAGE_FIT_FORMULAS — every template and setting is covered', () => {
   });
 
   it('measured at the paper content width, not the screen width', () => {
+    // The content width is the paper width minus BOTH margins, derived
+    // from the measured layouts — so this assertion cannot go stale when
+    // a layout changes. It is the check that catches the harness
+    // measuring at the screen width again.
+    const expectedWidths = Object.values(PAGE_FIT_LAYOUTS).map(
+      (layout) => Math.round((8.5 - 2 * layout.margin) * 100) / 100
+    );
     for (const formula of PAGE_FIT_FORMULAS) {
-      // 7.0in for a 0.75in margin, 7.5in for a 0.5in margin.
-      expect([7, 7.5]).toContain(formula.contentWidthIn);
+      expect(expectedWidths).toContain(formula.contentWidthIn);
       expect(formula.contentWidthIn).not.toBe(8.5);
     }
   });
@@ -154,9 +206,15 @@ describe('SECTION_SPACE_DATA — every template and setting is covered', () => {
     const compact = SECTION_SPACE_DATA.find(
       (r) => r.template === 'classic' && r.setting === 'compact'
     )!;
-    // Letter is 11in: 11 - 2 x 0.75 = 9.5, 11 - 2 x 0.5 = 10.
-    expect(standard.usableInches).toBe(9.5);
-    expect(compact.usableInches).toBe(10);
+    // Letter is 11in tall, so the usable height is 11 - 2 x margin.
+    // Derived from the measured layouts so it cannot go stale when a
+    // layout changes.
+    expect(standard.usableInches).toBe(
+      11 - 2 * PAGE_FIT_LAYOUTS.standard.margin
+    );
+    expect(compact.usableInches).toBe(
+      11 - 2 * PAGE_FIT_LAYOUTS.compact.margin
+    );
   });
 });
 
@@ -171,11 +229,11 @@ describe('settingsProfile — maps real settings onto a measured preset', () => 
     expect(
       settingsProfile({
         ...DEFAULT_PRINT_SETTINGS,
-        margin: 0.75,
-        lineHeight: 1.2,
-        fontSize: 11,
-        sectionSpacing: 0.75,
-        itemSpacing: 0.5
+        margin: 0.35,
+        lineHeight: 1.15,
+        fontSize: 10.5,
+        sectionSpacing: 0.4,
+        itemSpacing: 0.4
       })
     ).toBe('compact');
   });
@@ -462,7 +520,8 @@ describe('formatPageEstimate — what the model actually receives', () => {
     );
     expect(text).toMatch(/^Estimated length: about \d+ pages?\./);
     expect(text).toContain('Estimated content height:');
-    expect(text).toContain('one page holds 9.5in');
+    const usable = 11 - 2 * PAGE_FIT_LAYOUTS.standard.margin;
+    expect(text).toContain(`one page holds ${usable.toFixed(1)}in`);
   });
 
   it('lists where the space goes', () => {
@@ -494,11 +553,11 @@ describe('formatPageEstimate — what the model actually receives', () => {
         data,
         {
           ...DEFAULT_PRINT_SETTINGS,
-          margin: 0.75,
-          lineHeight: 1.2,
-          fontSize: 11,
-          sectionSpacing: 0.75,
-          itemSpacing: 0.5
+          margin: 0.5,
+          lineHeight: 1.15,
+          fontSize: 10.5,
+          sectionSpacing: 0.4,
+          itemSpacing: 0.4
         },
         []
       )!
