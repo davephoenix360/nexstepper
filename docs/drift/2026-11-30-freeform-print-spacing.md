@@ -32,9 +32,9 @@ still cuts content first and tightens layout second.
 ## Roadmap status
 
 - **Now** — 🟡 Phase one of the free-form spacing work is committed
-  locally on `feat/freeform-print-spacing`. It is **not pushed and has no
-  PR**. The measured page-count tables are being regenerated because the
-  templates changed.
+  locally on `feat/freeform-print-spacing` and merged into `main`
+  locally with `--ff-only`. It is **not pushed and has no PR** — the
+  founder's standing preference is to review and push.
 - **Next** — 🟡 Enable the Pro subscription (Stripe live mode is active;
   the Pro product/price is still the gate), then Reviews and Liveblocks
   collab. Neither is touched here.
