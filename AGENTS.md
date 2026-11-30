@@ -147,26 +147,31 @@ The living priority order. Update this list when state changes — and
 write a `docs/drift/` memo if the update is non-trivial (see "Drift
 audit" below).
 
-**Now (in flight)** — `main` is at `7b62717` **pushed and deployed**, plus
-**one batch committed LOCALLY ONLY** (the print-fidelity batch — the
+**Now (in flight)** — `main` is at `2a840b4` **locally and NOT pushed**
+(`origin/main` is still `d0e2056`). Four commits are waiting on a push:
+the **measured inline ATS issues** batch (`a1e09c3` … `2a840b4`) — a weak
+summary, headline, skills block, projects section or work bullet now
+carries an inline attention icon that names the measurement and hands the
+exact leaf to Scout in one click. It was merged into `main` locally with
+`--ff-only` on 2026-11-30, after the whole gate was re-verified (2662
+cases across 205 files — 2658 passed, 4 skipped, 0 failed — typecheck
+clean, lint 0 errors, build green with all 27 routes). Drift memo:
+`docs/drift/2026-11-25-measured-inline-ats-issues.md`.
+
+Everything before that is **pushed and live**: `d0e2056` (PR #228 — staged
+Free chat routing), `9c4843d` (PR #227 — inline bullet issues and the
+Scout handoff), and the print-fidelity batch (`158828e`, `2b4f781`) — the
 printed resume no longer carries the editor's placeholder text in any
 template; empty sub-parts and empty sections no longer print; Jake's
 "Relevant Coursework" is hideable and renders horizontally; the printed
-paper is white in dark mode). **It is not pushed** — see "Recently
-shipped" for what is in it. Before that: `c268407` **pushed and
-deployed**, plus
-one batch committed **locally only** (`e350473`, not pushed): the chat
-agent can now name the weakest sub-criterion — the twelve criterion
-scores are in its context, and the weakest *measured* one is stated.
-Three batches are live: the scoring-field audit and its fixes
-(`08c1071` … `9f1a09d`), the scorecard-communication fixes
-(`1fc17cd` … `bac3c4b`) — the "Rewrite with AI" popover never opened
-(one wrong path spelling), the advice now names the specific thing to
-fix, and the ATS Coverage sub-criterion is retired (it was dead in
-production; Intent Coverage already measures requirement coverage) —
-and the rewrite-target fix (`c268407`), where the client had been
-overriding the server's chosen target so the AI always enriched the
-first work bullet.
+paper is white in dark mode. Earlier still: `c268407` (the rewrite-target
+fix — the client had been overriding the server's chosen target so the AI
+always enriched the first work bullet), the scoring-field audit and its
+fixes (`08c1071` … `9f1a09d`), and the scorecard-communication fixes
+(`1fc17cd` … `bac3c4b`) — the "Rewrite with AI" popover never opened (one
+wrong path spelling), the advice now names the specific thing to fix, and
+the ATS Coverage sub-criterion is retired (it was dead in production;
+Intent Coverage already measures requirement coverage).
 The founder's own production resume reads **91**, and the local engine
 agrees with the stored snapshot dimension for dimension.
 **Production is LIVE.** All §11 boxes are checked: Vercel deployed,
@@ -191,6 +196,26 @@ plan. Drift memo:
 > so to the user; it was wrong.
 
 **Recently shipped (for context, last 7 days)**
+
+- **The scorecard's findings now reach the editor, one leaf at a time** —
+  The inline-issue affordance that shipped for work bullets in PR #227 now
+  covers every other leaf the engine actually measures: a weak summary
+  (Tailoring), headline (Role Fit), skills block (ATS Keyword Match or
+  Intent Coverage) and projects section (Unique Value) each carry the same
+  attention icon, the same hover/focus explanation and the same one-click
+  handoff to Scout. The rule stayed narrower than the scorecard: **an icon
+  requires a structured measurement, an exact dotted editor path, and an
+  operation `editResume` already supports** — so a neutral `50`
+  non-measurement never gets an icon, and the five resume-wide criteria
+  (Soft Skills, ATS Similarity, Section Completeness, Optimal Length,
+  Seniority Fit) are excluded. Three of the twelve criteria can return
+  the engine's neutral default instead of a measurement, which reads like
+  a mediocre score but is actually a non-measurement — the resolver gates
+  on `criterionRows().measurement === 'measured'` so it can never be
+  ranked. Scout is told to **ask for a missing fact** rather than invent a
+  skill, project or metric. Freshness is enforced: editing a leaf hides
+  its icon until Recompute or a Scout edit lands a fresh snapshot. Drift
+  memo: `docs/drift/2026-11-25-measured-inline-ats-issues.md`.
 
 - **The printed resume carried the editor's placeholder text — in every
   template** — The founder reported three print defects: Jake's "Relevant
