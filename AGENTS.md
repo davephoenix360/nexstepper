@@ -147,30 +147,35 @@ The living priority order. Update this list when state changes — and
 write a `docs/drift/` memo if the update is non-trivial (see "Drift
 audit" below).
 
-**Now (in flight)** — `main` is at `2a840b4` **locally and NOT pushed**
-(`origin/main` is still `d0e2056`). Two batches are waiting on a push:
+**Now (in flight)** — `main` is at `3b73b8e` **pushed** to `origin/main`
+on 2026-11-30. Two batches went up together, and **neither is deployed
+yet** — the push merged the code; the Vercel deployment is a separate
+step:
 
 1. **The measured inline ATS issues** (`a1e09c3` … `2a840b4`) — a weak
 summary, headline, skills block, projects section or work bullet now
 carries an inline attention icon that names the measurement and hands the
-exact leaf to Scout in one click. It was merged into `main` locally with
-`--ff-only` on 2026-11-30, after the whole gate was re-verified (2662
-cases across 205 files — 2658 passed, 4 skipped, 0 failed — typecheck
-clean, lint 0 errors, build green with all 27 routes). Drift memo:
+exact leaf to Scout in one click. Merged into `main` with `--ff-only`
+after the whole gate was re-verified (2662 cases across 205 files —
+2658 passed, 4 skipped, 0 failed — typecheck clean, lint 0 errors, build
+green with all 27 routes). Drift memo:
 `docs/drift/2026-11-25-measured-inline-ats-issues.md`.
 
-2. **Free-form print spacing** — branch `feat/freeform-print-spacing`,
-also local-only. The five three-way print presets become **nine free
-numeric controls** on continuous ranges (margin, font size, line height,
-section / item / heading / entry / bullet / header spacing) plus
-**Letter / A4 paper size**. The four gaps that had no control at all now
-have one, and the shipped defaults are **tighter across the board**. It
-also closes four verified defects: Jake and Classic's print path ignored
-the Section spacing control, three spacing classes produced no CSS at
-all (so Minimal's and Executive's skill rows had **no gap**), and the
-public share link applied **no print settings whatsoever**. Measured
-result: the default layout now fits **3–4 roles on one page where the old
-default fit 1–2** — roughly double, across every template. Drift memo:
+2. **Free-form print spacing** — the five three-way print presets become
+**TEN free numeric controls** on continuous ranges (margin, font size,
+line height, section / item / heading / entry / bullet / header spacing,
+and **indentation**) plus **Letter / A4 paper size**. The five gaps that
+had no control at all now have one, and the shipped defaults are
+**tighter across the board**. It also closes four verified defects:
+Jake and Classic's print path ignored the Section spacing control, three
+spacing classes produced no CSS at all (so Minimal's and Executive's skill
+rows had **no gap**), and the public share link applied **no print
+settings whatsoever**. Measured result: the default layout now fits
+**3–4 roles on one page where the old default fit 1–2** — roughly double,
+across every template — and a 4-role resume goes from **2 printed pages
+to 1** between the default layout and the Tight preset. Every one of the
+ten controls was verified in a real browser against a long resume, and
+printed to PDF (Letter → 612×792pt, A4 → 595×842pt). Drift memo:
 `docs/drift/2026-11-30-freeform-print-spacing.md`.
 
 Everything before that is **pushed and live**: `d0e2056` (PR #228 — staged
