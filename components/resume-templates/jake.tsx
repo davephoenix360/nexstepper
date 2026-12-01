@@ -1265,7 +1265,7 @@ function JakePositionRow({
         path={`sections.work.${workIndex}.positions.${positionIndex}.highlights`}
         placeholder="A concrete, quantified accomplishment."
         itemClassName="marker:text-zinc-500"
-        className="mt-[var(--resume-entry-gap)] list-disc space-y-[var(--resume-bullet-gap)] pl-5"
+        className="mt-[var(--resume-entry-gap)] list-disc space-y-[var(--resume-bullet-gap)] pl-[var(--resume-indent)]"
       />
     </div>
   );
@@ -1358,7 +1358,7 @@ function JakeProjectRow({ mode, index }: { mode: FieldMode; index: number }) {
         path={`sections.projects.${index}.highlights`}
         placeholder="What you built, scope, what you shipped."
         itemClassName="marker:text-zinc-500"
-        className="mt-[var(--resume-entry-gap)] list-disc space-y-[var(--resume-bullet-gap)] pl-5"
+        className="mt-[var(--resume-entry-gap)] list-disc space-y-[var(--resume-bullet-gap)] pl-[var(--resume-indent)]"
       />
     </div>
   );
@@ -1517,7 +1517,7 @@ function JakeVolunteerRow({ mode, index }: { mode: FieldMode; index: number }) {
         path={`sections.volunteer.${index}.highlights`}
         placeholder="What you led, scope, what you shipped."
         itemClassName="marker:text-zinc-500"
-        className="mt-[var(--resume-entry-gap)] list-disc space-y-[var(--resume-bullet-gap)] pl-5"
+        className="mt-[var(--resume-entry-gap)] list-disc space-y-[var(--resume-bullet-gap)] pl-[var(--resume-indent)]"
       />
     </div>
   );

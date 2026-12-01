@@ -99,8 +99,15 @@ export function DesignLabClient({
                   </span>
                 </h2>
                 <span className="text-[11px] text-zinc-500">
-                  {ts.atsSafe ? 'ATS-safe' : 'visual only'} · {ts.pageSize} ·
-                  accent {ts.accent}
+                  {/* The ACTUAL paper the document is being rendered at,
+                      not the template's designed-for size — the user can
+                      now choose A4, and a badge that still said "letter"
+                      would be describing a page that is not on screen. */}
+                  {ts.atsSafe ? 'ATS-safe' : 'visual only'} · {settings.paperSize}
+                  {ts.pageSize !== settings.paperSize
+                    ? ` (template designed for ${ts.pageSize})`
+                    : ''}{' '}
+                  · accent {ts.accent}
                 </span>
               </header>
               <div className="rounded bg-white shadow-lg ring-1 ring-zinc-200/60 print:max-w-none print:shadow-none print:ring-0">
@@ -213,6 +220,7 @@ const URL_KEYS: Array<keyof PrintSettings> = [
   'headingGap',
   'entryGap',
   'bulletGap',
+  'indent',
   'headerGap'
 ];
 

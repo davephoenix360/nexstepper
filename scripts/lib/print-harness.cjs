@@ -193,6 +193,7 @@ function resolvePlaywright() {
 const SETTINGS = {
   standard: {
     margin: 0.5,
+    paperSize: 'letter',
     lineHeight: 1.3,
     fontSize: 10.5,
     sectionSpacing: 0.75,
@@ -200,10 +201,12 @@ const SETTINGS = {
     headingGap: 0.375,
     entryGap: 0.2,
     bulletGap: 0.1,
+    indent: 1.25,
     headerGap: 1
   },
   compact: {
     margin: 0.35,
+    paperSize: 'letter',
     lineHeight: 1.15,
     fontSize: 9.5,
     sectionSpacing: 0.4,
@@ -211,10 +214,12 @@ const SETTINGS = {
     headingGap: 0.2,
     entryGap: 0.125,
     bulletGap: 0.05,
+    indent: 1.25,
     headerGap: 0.5
   },
   tightest: {
     margin: 0.35,
+    paperSize: 'letter',
     lineHeight: 1.15,
     fontSize: 8.5,
     sectionSpacing: 0.4,
@@ -222,6 +227,7 @@ const SETTINGS = {
     headingGap: 0.2,
     entryGap: 0.125,
     bulletGap: 0.05,
+    indent: 1.25,
     headerGap: 0.5
   }
 };
@@ -230,10 +236,12 @@ const SETTINGS = {
 function settingsQuery(setting) {
   const s = SETTINGS[setting] ?? SETTINGS.standard;
   return (
-    `margin=${s.margin}&lineHeight=${s.lineHeight}&fontSize=${s.fontSize}` +
+    `paperSize=${s.paperSize}&margin=${s.margin}` +
+    `&lineHeight=${s.lineHeight}&fontSize=${s.fontSize}` +
     `&sectionSpacing=${s.sectionSpacing}&itemSpacing=${s.itemSpacing}` +
     `&headingGap=${s.headingGap}&entryGap=${s.entryGap}` +
-    `&bulletGap=${s.bulletGap}&headerGap=${s.headerGap}`
+    `&bulletGap=${s.bulletGap}&indent=${s.indent}` +
+    `&headerGap=${s.headerGap}`
   );
 }
 

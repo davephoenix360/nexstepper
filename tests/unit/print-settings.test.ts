@@ -35,7 +35,7 @@ import {
 } from '@/lib/print-settings';
 
 describe('SETTING_KNOBS', () => {
-  it('exposes exactly the nine spacing knobs', () => {
+  it('exposes exactly the ten spacing knobs', () => {
     expect([...NUMERIC_SETTING_KEYS].sort()).toEqual(
       [
         'bulletGap',
@@ -43,6 +43,7 @@ describe('SETTING_KNOBS', () => {
         'fontSize',
         'headerGap',
         'headingGap',
+        'indent',
         'itemSpacing',
         'lineHeight',
         'margin',
@@ -203,6 +204,7 @@ describe('printSettingsSchema', () => {
       headingGap: 0.375,
       entryGap: 0.2,
       bulletGap: 0.1,
+      indent: 1.25,
       headerGap: 1
     });
     expect(parsed.success).toBe(true);
@@ -280,6 +282,7 @@ describe('coercePrintSettings', () => {
         headingGap: 0.2,
         entryGap: 0.125,
         bulletGap: 0.05,
+        indent: 1.25,
         headerGap: 0.5
       })
     ).toEqual({
@@ -292,6 +295,7 @@ describe('coercePrintSettings', () => {
       headingGap: 0.2,
       entryGap: 0.125,
       bulletGap: 0.05,
+      indent: 1.25,
       headerGap: 0.5
     });
   });
@@ -349,6 +353,7 @@ describe('printSettingsToCssVars', () => {
       '--resume-heading-gap': '0.375rem',
       '--resume-entry-gap': '0.2rem',
       '--resume-bullet-gap': '0.1rem',
+      '--resume-indent': '1.25rem',
       '--resume-header-gap': '1rem'
     });
   });

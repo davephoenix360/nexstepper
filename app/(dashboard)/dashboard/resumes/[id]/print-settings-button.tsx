@@ -140,6 +140,7 @@ export function PrintSettingsButton({
         'headingGap',
         'entryGap',
         'bulletGap',
+        'indent',
         'headerGap'
       ]
     }

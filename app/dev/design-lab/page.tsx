@@ -29,6 +29,7 @@ import {
  */
 
 const PRINT_KEYS = [
+  'paperSize',
   'margin',
   'lineHeight',
   'fontSize',
@@ -37,6 +38,7 @@ const PRINT_KEYS = [
   'headingGap',
   'entryGap',
   'bulletGap',
+  'indent',
   'headerGap'
 ] as const;
 
@@ -148,7 +150,8 @@ function IntroCard() {
   );
 }
 
-const DEFAULTS: Record<PrintKey, number> = {
+const DEFAULTS: Record<PrintKey, number | string> = {
+  paperSize: DEFAULT_PRINT_SETTINGS.paperSize,
   margin: DEFAULT_PRINT_SETTINGS.margin,
   lineHeight: DEFAULT_PRINT_SETTINGS.lineHeight,
   fontSize: DEFAULT_PRINT_SETTINGS.fontSize,
@@ -157,6 +160,7 @@ const DEFAULTS: Record<PrintKey, number> = {
   headingGap: DEFAULT_PRINT_SETTINGS.headingGap,
   entryGap: DEFAULT_PRINT_SETTINGS.entryGap,
   bulletGap: DEFAULT_PRINT_SETTINGS.bulletGap,
+  indent: DEFAULT_PRINT_SETTINGS.indent,
   headerGap: DEFAULT_PRINT_SETTINGS.headerGap
 };
 

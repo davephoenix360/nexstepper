@@ -101,6 +101,7 @@ export async function executeUpdatePrintSettings(
     headingGap?: number;
     entryGap?: number;
     bulletGap?: number;
+    indent?: number;
     headerGap?: number;
   }
 ): Promise<{ ok: true; result: string } | { ok: false; error: string }> {

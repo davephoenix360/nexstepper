@@ -356,7 +356,7 @@ export function ClassicReadOnly({ data }: Props) {
                           <DateRange start={p.startDate} end={p.endDate} />
                         </div>
                         {has(p.highlights) && (
-                          <ul className="mt-[var(--resume-entry-gap)] list-disc space-y-[var(--resume-bullet-gap)] pl-5 text-[11pt] marker:text-zinc-400">
+                          <ul className="mt-[var(--resume-entry-gap)] list-disc space-y-[var(--resume-bullet-gap)] pl-[var(--resume-indent)] text-[11pt] marker:text-zinc-400">
                             {p.highlights.map((h, k) => (
                               <li key={`work-${i}-pos-${j}-h-${k}`}>
                                 <Leaf
@@ -404,7 +404,7 @@ export function ClassicReadOnly({ data }: Props) {
                   </p>
                 )}
                 {has(p.highlights) && (
-                  <ul className="mt-[var(--resume-entry-gap)] list-disc space-y-[var(--resume-bullet-gap)] pl-5 text-[11pt] marker:text-zinc-400">
+                  <ul className="mt-[var(--resume-entry-gap)] list-disc space-y-[var(--resume-bullet-gap)] pl-[var(--resume-indent)] text-[11pt] marker:text-zinc-400">
                     {p.highlights.map((h, k) => (
                       <li key={`proj-${i}-h-${k}`}>
                         <Leaf data={data} path={projectHighlightPath(i, k)} value={h} />
@@ -609,7 +609,7 @@ export function ClassicReadOnly({ data }: Props) {
                   </p>
                 )}
                 {has(v.highlights) && (
-                  <ul className="mt-[var(--resume-entry-gap)] list-disc space-y-[var(--resume-bullet-gap)] pl-5 text-[11pt] marker:text-zinc-400">
+                  <ul className="mt-[var(--resume-entry-gap)] list-disc space-y-[var(--resume-bullet-gap)] pl-[var(--resume-indent)] text-[11pt] marker:text-zinc-400">
                     {v.highlights.map((h, k) => (
                       <li key={`vol-${i}-h-${k}`}>
                         <Leaf

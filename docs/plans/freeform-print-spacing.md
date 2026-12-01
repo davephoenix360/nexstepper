@@ -40,8 +40,9 @@ a broken mechanism would be worse still.
    | Section spacing | 0 – 3 | 0.75 | rem |
    | Item spacing | 0 – 2.5 | 0.625 | rem |
    | Heading gap | 0 – 1.5 | 0.375 | rem |
-   | Entry gap | 0 – 1.5 | 0.1875 | rem |
-   | Bullet gap | 0 – 0.75 | 0.09375 | rem |
+   | Entry gap | 0 – 1.5 | 0.2 | rem |
+   | Bullet gap | 0 – 0.75 | 0.1 | rem |
+   | Indentation | 0 – 2.5 | 1.25 | rem |
    | Header gap | 0 – 2 | 1 | rem |
 
 **The defaults are tighter than the old `standard` preset, deliberately.**
@@ -61,10 +62,14 @@ often the difference between two pages and one.
    output at the same time, and persists per resume.
 4. **Every template honours every control.** No template may silently
    ignore a setting.
-5. **The printed page, the preview page and the public share link all
+5. **Indentation is a control too.** The bullet indent was a hard-coded
+   `pl-5` — 20px on every bullet line in every template, with nothing to
+   change it. At 0 the bullets sit flush with their entry's title, which
+   gives every line of body copy more width.
+6. **The printed page, the preview page and the public share link all
    render the same document.** Today the share link renders none of the
    user's print settings at all.
-6. The assistant can read and set these values numerically, and its page
+7. The assistant can read and set these values numerically, and its page
    estimate keeps working.
 
 ## The four defects this revision also fixes

@@ -527,6 +527,7 @@
   --resume-heading-gap: 0.375rem;
   --resume-entry-gap: 0.1875rem;
   --resume-bullet-gap: 0.1rem;
+  --resume-indent: 1.25rem;
   --resume-header-gap: 1rem;
 }
 
@@ -583,6 +584,7 @@
     --resume-heading-gap      (e.g. "0.375rem")       → under a section heading
     --resume-entry-gap        (e.g. "0.1875rem")      → an entry title → its content
     --resume-bullet-gap       (e.g. "0.1rem")         → between bullets
+    --resume-indent           (e.g. "1.25rem")        → the bullet indent
     --resume-header-gap       (e.g. "1rem")           → name block → first section
 
   All eleven are set by `printSettingsToCssVars()` in

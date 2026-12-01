@@ -568,7 +568,7 @@ export function FieldBullets({
     .filter((item) => item.value.trim().length > 0);
   if (items.length === 0) return null;
   return (
-    <ul className={cn('list-outside list-disc space-y-[var(--resume-bullet-gap)] pl-5', className)}>
+    <ul className={cn('list-outside list-disc space-y-[var(--resume-bullet-gap)] pl-[var(--resume-indent)]', className)}>
       {items.map((item) => (
         // Per-bullet break avoidance (Oct 2026).
         //

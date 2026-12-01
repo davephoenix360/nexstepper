@@ -104,6 +104,18 @@ describe('every template honours the spacing controls', () => {
     );
   });
 
+  it('both bullet lists read the indent', () => {
+    // The bullet indent is 20px on every bullet line in every template.
+    // It is the one horizontal lever, and it eats width the text could
+    // otherwise use.
+    expect(read('components/resume-templates/field.tsx')).toContain(
+      '--resume-indent'
+    );
+    expect(read('components/editable/bullet-list.tsx')).toContain(
+      '--resume-indent'
+    );
+  });
+
   it('the shared components exist', () => {
     for (const file of SHARED) {
       expect(existsSync(resolve(process.cwd(), file))).toBe(true);
@@ -130,6 +142,9 @@ describe('no template carries a hard-coded spacing gap', () => {
     { pattern: /mb-5 last:mb-0/, why: 'a hard-coded section floor the Section spacing control cannot beat' },
     // The hard-coded bullet gaps.
     { pattern: /space-y-0\.5/, why: 'a hard-coded bullet gap' },
+    // The hard-coded bullet indent — 20px on every bullet line, in
+    // every template, with no control over it.
+    { pattern: /\bpl-5\b/, why: 'a hard-coded bullet indent the Indentation control cannot reach' },
     // The hard-coded paper width.
     { pattern: /max-w-\[8\.5in\]/, why: 'a hard-coded paper width (A4 is 8.27in)' }
   ];

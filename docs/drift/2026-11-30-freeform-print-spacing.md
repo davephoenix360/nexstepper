@@ -57,7 +57,14 @@ still cuts content first and tightens layout second.
 | Heading gap | 0 – 1.5 | 0.375 | rem |
 | Entry gap | 0 – 1.5 | 0.2 | rem |
 | Bullet gap | 0 – 0.75 | 0.1 | rem |
+| Indentation | 0 – 2.5 | 1.25 | rem |
 | Header gap | 0 – 2 | 1 | rem |
+
+**Indentation** was added after the founder's own pass through the
+feature: the bullet indent was a hard-coded `pl-5` — 20px on every bullet
+line in every template, with no control over it at all. It is now the
+`tenth` control, and at 0 the bullets sit flush with their entry's
+title, which gives every line of body copy more width.
 
 `SETTING_KNOBS` in `lib/print-settings.ts` is the single source of truth
 for every range, step and unit. The Zod schema, the clamping helper, the
@@ -254,6 +261,32 @@ catches it.
   their grid alignment, the tighter defaults, the Tight preset, the
   legacy preset → number map, clamping, snapping, field tolerance, and
   the eleven CSS variables.
+- **Verified in a real browser, by hand, on a long resume.** The
+  Design Lab (`/dev/design-lab`) renders the six templates against the
+  shared sample resume with the same `--resume-*` variables the editor
+  uses. Every one of the ten sliders was moved and the rendered
+  document's geometry re-measured:
+
+  | control | set to | measured | expected |
+  |---|---|---|---|
+  | Page margin | 1.5in | text width 528px | 816 − 2×144 ✓ |
+  | Font size | 14pt | 20.36px | 14 × 12/11 ✓ |
+  | Line height | 1.0 | 20.36px | = the font size ✓ |
+  | Section spacing | 3rem | 48px | 3 × 16 ✓ |
+  | Item spacing | 2.5rem | 40px / 46px | the gap and the wide gap ✓ |
+  | Heading gap | 1.5rem | 24px | 1.5 × 16 ✓ |
+  | Entry gap | 1.5rem | 24px | 1.5 × 16 ✓ |
+  | Bullet gap | 0.75rem | 12px | 0.75 × 16 ✓ |
+  | Indentation | 0 | 0px, bullets flush with the section edge | 0 ✓ |
+  | Header gap | 2rem | 32px | 2 × 16 ✓ |
+
+  Every other measurement stayed **exactly** at its baseline value while
+  a given control moved, so no two controls are cross-wired. `Reset`
+  returned all ten sliders and every measured value to the baseline.
+- **Printed to PDF, not just measured on screen.** Letter prints a
+  612×792pt box and A4 prints 595×842pt — the paper-size control
+  genuinely reaches the printed page box. And a 4-role resume goes from
+  **2 pages to 1** between the default layout and the Tight preset.
 - **Measured**: the page-count sweep was re-run against the new
   templates (`node scripts/measure-page-counts.cjs --content=minimal
   --fresh`) and the page-fit and section-space tables regenerated from

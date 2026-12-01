@@ -91,6 +91,7 @@ export default async function MeasurePage({
   // Build a COMPLETE settings object before coercion — a partial would
   // fall back to all-defaults.
   const raw: Record<string, string | number | undefined> = {
+    paperSize: pickString(params.paperSize),
     margin: pickSetting(params.margin),
     lineHeight: pickSetting(params.lineHeight),
     fontSize: pickSetting(params.fontSize),
@@ -99,8 +100,8 @@ export default async function MeasurePage({
     headingGap: pickSetting(params.headingGap),
     entryGap: pickSetting(params.entryGap),
     bulletGap: pickSetting(params.bulletGap),
-    headerGap: pickSetting(params.headerGap),
-    paperSize: pickString(params.paperSize)
+    indent: pickSetting(params.indent),
+    headerGap: pickSetting(params.headerGap)
   };
 
   const settings: PrintSettings = coercePrintSettings({

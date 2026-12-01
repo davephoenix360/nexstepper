@@ -463,7 +463,7 @@ function ModernWorkPosition({
         path={`sections.work.${workIndex}.positions.${positionIndex}.highlights`}
         placeholder="A concrete, quantified accomplishment."
         itemClassName="marker:text-zinc-400"
-        className="mt-[var(--resume-entry-gap)] list-disc space-y-[var(--resume-bullet-gap)] pl-5"
+        className="mt-[var(--resume-entry-gap)] list-disc space-y-[var(--resume-bullet-gap)] pl-[var(--resume-indent)]"
       />
     </div>
   );
@@ -505,7 +505,7 @@ function ModernProjects({ mode }: { mode: FieldMode }) {
           mode={mode}
           path={`sections.projects.${i}.highlights`}
           itemClassName="marker:text-zinc-400"
-          className="mt-[var(--resume-entry-gap)] list-disc space-y-[var(--resume-bullet-gap)] pl-5"
+          className="mt-[var(--resume-entry-gap)] list-disc space-y-[var(--resume-bullet-gap)] pl-[var(--resume-indent)]"
         />
         {hasKeywords && (
           <FieldChips
@@ -693,7 +693,7 @@ function ModernVolunteer({ mode }: { mode: FieldMode }) {
           mode={mode}
           path={`sections.volunteer.${i}.highlights`}
           itemClassName="marker:text-zinc-400"
-          className="mt-[var(--resume-entry-gap)] list-disc space-y-[var(--resume-bullet-gap)] pl-5"
+          className="mt-[var(--resume-entry-gap)] list-disc space-y-[var(--resume-bullet-gap)] pl-[var(--resume-indent)]"
         />
       </div>
     );

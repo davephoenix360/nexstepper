@@ -195,6 +195,14 @@ export const SETTING_KNOBS = {
     label: 'Bullet gap',
     help: 'The gap between bullets.'
   },
+  indent: {
+    min: 0,
+    max: 2.5,
+    step: 0.025,
+    unit: 'rem',
+    label: 'Indentation',
+    help: 'How far bullets are indented under their entry. At 0 they sit flush with the title, which gives every line more width.'
+  },
   headerGap: {
     min: 0,
     max: 2,
@@ -258,6 +266,7 @@ export const printSettingsSchema = z.object({
   headingGap: numericField('headingGap'),
   entryGap: numericField('entryGap'),
   bulletGap: numericField('bulletGap'),
+  indent: numericField('indent'),
   headerGap: numericField('headerGap')
 });
 
@@ -281,6 +290,7 @@ export const DEFAULT_PRINT_SETTINGS: PrintSettings = {
   headingGap: 0.375,
   entryGap: 0.2,
   bulletGap: 0.1,
+  indent: 1.25,
   headerGap: 1
 };
 
@@ -300,6 +310,7 @@ export const TIGHT_PRINT_SETTINGS: PrintSettings = {
   headingGap: 0.2,
   entryGap: 0.125,
   bulletGap: 0.05,
+  indent: 1.25,
   headerGap: 0.5
 };
 
@@ -438,6 +449,7 @@ export function coercePrintSettings(value: unknown): PrintSettings {
  *   `--resume-heading-gap`     → under a section heading
  *   `--resume-entry-gap`       → an entry title → its content
  *   `--resume-bullet-gap`      → between bullets
+ *   `--resume-indent`          → the bullet indent
  *   `--resume-header-gap`      → the name block → the first section
  */
 export function printSettingsToCssVars(
@@ -459,6 +471,7 @@ export function printSettingsToCssVars(
     '--resume-heading-gap': `${settings.headingGap}rem`,
     '--resume-entry-gap': `${settings.entryGap}rem`,
     '--resume-bullet-gap': `${settings.bulletGap}rem`,
+    '--resume-indent': `${settings.indent}rem`,
     '--resume-header-gap': `${settings.headerGap}rem`
   } as PrintSettingsCssVars;
 }
@@ -481,6 +494,7 @@ export type PrintSettingsCssVars = CSSProperties &
     | '--resume-heading-gap'
     | '--resume-entry-gap'
     | '--resume-bullet-gap'
+    | '--resume-indent'
     | '--resume-header-gap',
     string | number
   >;
