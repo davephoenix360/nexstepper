@@ -30,7 +30,7 @@ it brings users back every day.
 5. Saved and closed jobs never show as due.
 
 ## DB / schema
-Migration `0014`: three nullable columns on `applications`
+Migration `0017_job_tracker_follow_ups`: three nullable columns on `applications`
 (`resume_id` FK → resumes, `on delete set null`; `follow_up_at`;
 `follow_up_reminded_at`) and an index on `follow_up_at`. Purely
 additive: no existing row changes.
