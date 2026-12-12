@@ -142,20 +142,20 @@ export type TemplateMeta = z.infer<typeof templateMetaSchema>;
  *   - accent: 'indigo' — the existing brand color
  *   - maxPages: 'auto' — let the data drive it
  *   - pageSize: 'letter' — US default (matches globals.css @page rule)
- *   - tags: ['single-column', 'serif', 'traditional'] — picker filters
+ *   - tags: ['single-column', 'sans-serif', 'traditional'] — picker filters
  */
 export const CLASSIC_TEMPLATE_META: TemplateMeta = {
   id: "classic",
   name: "Classic",
   version: "1.1.0",
-  description: "Single-column, generous whitespace, ATS-friendly.",
+  description: "Single-column, clean sans-serif, Word-style layout. ATS-friendly.",
   tier: "free",
   atsSafe: true,
   category: "classic",
   accent: "indigo",
   maxPages: "auto",
   pageSize: "letter",
-  tags: ["single-column", "serif", "traditional"]
+  tags: ["single-column", "sans-serif", "traditional"]
 };
 
 /**
@@ -177,7 +177,7 @@ export const MODERN_TEMPLATE_META: TemplateMeta = {
   name: "Modern",
   version: "1.0.0",
   description:
-    "Bold, sans-serif, contemporary. Single-column with accent bar.",
+    "Bold, sans-serif, contemporary. Single-column with accent rules.",
   tier: "free",
   atsSafe: true,
   category: "modern",
@@ -325,7 +325,7 @@ export const JAKE_TEMPLATE_META: TemplateMeta = {
   name: "Jake",
   version: "1.0.0",
   description:
-    "Academic, LaTeX-style. Centered name, inline contact icons, hairline section rules, 4-col coursework.",
+    "Academic, LaTeX-style. Centered small-caps name, hairline section rules, coursework line.",
   tier: "free",
   atsSafe: true,
   category: "jake",

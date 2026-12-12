@@ -66,7 +66,7 @@ export function CookieConsentBanner() {
         role="region"
         aria-label="Cookie consent"
         data-testid="cookie-consent-banner"
-        className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-3xl shadow-lg sm:inset-x-auto sm:right-6"
+        className="no-print fixed inset-x-4 bottom-4 z-50 mx-auto max-w-3xl shadow-lg sm:inset-x-auto sm:right-6"
       >
         <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:gap-6">
           <div className="flex gap-3">

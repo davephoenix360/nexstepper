@@ -122,11 +122,13 @@ describe('JakeTemplate — header identity', () => {
     // the className off the h1 and assert it contains the
     // small-caps fragment regardless of the surrounding arbitrary-
     // value syntax.
+    // Since the Dec 2026 redesign the name is mixed case in small caps
+    // (like the LaTeX original and the Word export), not uppercased.
     const html = renderJake();
-    const h1 = html.match(/<h1[^>]*data-testid="jake-name"[^>]*>/)?.[0];
+    const h1 = html.match(/<h1[^>]*data-testid="document-name"[^>]*>/)?.[0];
     expect(h1).toBeTruthy();
     expect(h1).toContain('font-variant:small-caps');
-    expect(h1).toContain('uppercase');
+    expect(h1).not.toContain('uppercase');
   });
 
   it('centers the header block (text-center)', () => {
@@ -147,13 +149,11 @@ describe('JakeTemplate — header identity', () => {
     expect(html).toContain('jake-g'); // GitHub username
   });
 
-  it('strips the scheme prefix from the website URL', () => {
-    // The "Globe" icon row shows the bare host (no http://) — the
-    // LaTeX template prints it that way.
+  it('prints the website exactly as the Word export does', () => {
+    // Since the Dec 2026 redesign the page and the .docx print the URL
+    // as stored; the page must never disagree with the download.
     const html = renderJake();
     expect(html).toContain('richardhendricks.example.com');
-    // The "http://" prefix should NOT appear next to the website.
-    expect(html).not.toContain('http://richardhendricks.example.com');
   });
 });
 
@@ -163,8 +163,10 @@ describe('JakeTemplate — section chrome', () => {
     // <div> (we don't pin the entire markup — just the rule).
     // We check for `border-b` and `border-zinc-700` on the section
     // title wrapper, which is the Jake signature.
+    // The rule is an inline border on the heading row, driven by the
+    // same style table as the Word export's paragraph border.
     const html = renderJake();
-    expect(html).toMatch(/border-b\s+border-zinc-700/);
+    expect(html).toMatch(/border-bottom:0\.75pt solid #3F3F46/);
   });
 
   it('renames "Volunteer" to "Leadership / Extracurricular" in the header', () => {
@@ -183,36 +185,20 @@ describe('JakeTemplate — section chrome', () => {
   });
 });
 
-describe('JakeTemplate — coursework 4-column grid', () => {
-  it('renders a 4-column grid for the education coursework', () => {
-    const html = renderJake();
-    // The grid container has the jake-coursework-grid testid.
-    const grid = html.match(
-      /<ul[^>]*data-testid="jake-coursework-grid"[^>]*>/
-    )?.[0];
-    expect(grid).toBeTruthy();
-    expect(grid).toContain('grid-cols-4');
+describe('JakeTemplate — coursework line', () => {
+  // Dec 2026 redesign: one "Courses: a, b, …" line under the degree,
+  // exactly as the Word export writes it (it used to be a 4-column
+  // "Relevant Coursework" grid).
+  it('renders every course from education.courses on one Courses line', () => {
+    const text = renderJake().replace(/<[^>]+>/g, '');
+    expect(text).toContain(
+      'Courses: Data Structures, Algorithms, Artificial Intelligence, Systems Programming, ' +
+        'Software Methodology, Database Management, Internet Technology, Computer Architecture'
+    );
   });
 
-  it('renders every course from education.courses in the grid', () => {
-    const html = renderJake();
-    for (const course of [
-      'Data Structures',
-      'Algorithms',
-      'Artificial Intelligence',
-      'Systems Programming',
-      'Software Methodology',
-      'Database Management',
-      'Internet Technology',
-      'Computer Architecture'
-    ]) {
-      expect(html).toContain(course);
-    }
-  });
-
-  it('renders a "Relevant Coursework" sub-header above the grid', () => {
-    const html = renderJake();
-    expect(html).toContain('Relevant Coursework');
+  it('renders no grid', () => {
+    expect(renderJake()).not.toContain('grid-cols-4');
   });
 });
 
@@ -259,9 +245,9 @@ describe('JakeTemplate — read-only alias', () => {
     const html = renderToStaticMarkup(
       React.createElement(JakeReadOnly, { data: JAKE_SAMPLE })
     );
-    expect(html).toContain('data-testid="jake-name"');
+    expect(html).toContain('data-testid="document-name"');
     expect(html).toContain('font-variant:small-caps');
-    expect(html).toContain('Relevant Coursework');
+    expect(html).toContain('data-testid="document-coursework"');
     expect(html).toContain('Technical Skills');
   });
 });
@@ -380,11 +366,9 @@ describe('JakeTemplate — work entries render each fact once', () => {
     expect((exp.match(/Austin, TX/g) ?? []).length).toBe(1);
   });
 
-  it('places the location inline on the single-position row (original Jake)', () => {
-    // The source PDF puts the city on the SAME line as the position
-    // title, right-aligned: "Software Engineer Intern   City, State".
-    // Assert that no </div> closes between the title and the location
-    // — i.e. they are siblings inside one flex row, not stacked rows.
+  it('puts the location on the company line, before the position', () => {
+    // Dec 2026 redesign: "Company, City" is the bold entry line and the
+    // positions sit under it — the Word export's layout.
     const exp = experienceOf(
       workWith([
         {
@@ -398,8 +382,8 @@ describe('JakeTemplate — work entries render each fact once', () => {
     const titleAt = exp.indexOf('Engineer');
     const locAt = exp.indexOf('Austin, TX');
     expect(titleAt).toBeGreaterThan(-1);
-    expect(locAt).toBeGreaterThan(titleAt);
-    expect(exp.slice(titleAt, locAt)).not.toContain('</div>');
+    expect(locAt).toBeGreaterThan(-1);
+    expect(locAt).toBeLessThan(titleAt);
   });
 });
 
@@ -500,10 +484,11 @@ describe('JakeTemplate — editor exposes every field it renders', () => {
   it('binds every address part to an editable field', () => {
     const html = renderEditable(EDITABLE_FIXTURE);
     for (const p of [
-      'sections.basics.location.address',
+      // The contact line prints City, Region, Country (as the Word
+      // export does); street address and postal code are not printed.
       'sections.basics.location.city',
       'sections.basics.location.region',
-      'sections.basics.location.postalCode'
+      'sections.basics.location.countryCode'
     ]) {
       expect(hasField(html, p)).toBe(true);
     }
@@ -614,33 +599,24 @@ describe('JakeTemplate — editor exposes every field it renders', () => {
     const html = renderEditable(withBlank);
     // A row exists for each index…
     for (const i of [0, 1, 2]) {
-      expect(html).toContain(`data-testid="jake-profile-row-${i}"`);
+      expect(html).toContain(`data-testid="profile-row-${i}"`);
+      // Every row exposes its network ("LinkedIn: …").
       expect(html).toContain(
-        `data-testid="editable-sections.basics.profiles.${i}.username"`
+        `data-testid="editable-sections.basics.profiles.${i}.network"`
       );
     }
-    // …and the blank row exposes its `network` too, otherwise the
-    // user has no way to say "LinkedIn" and nothing to type into.
-    expect(html).toContain(
-      'data-testid="editable-sections.basics.profiles.1.network"'
-    );
-    // Recognised rows keep the clean URL-prefix form and hide the
-    // redundant network field.
-    expect(html).toContain('linkedin.com/in/');
-    expect(html).not.toContain(
-      'data-testid="editable-sections.basics.profiles.0.network"'
-    );
+    // The value field is the username when only a username is stored,
+    // and the URL otherwise (a blank row starts with the URL).
+    expect(html).toContain('data-testid="editable-sections.basics.profiles.0.username"');
+    expect(html).toContain('data-testid="editable-sections.basics.profiles.1.url"');
+    expect(html).toContain('data-testid="editable-sections.basics.profiles.2.username"');
     // Each row is individually removable.
     for (const i of [0, 1, 2]) {
       expect(html).toContain(`data-testid="remove-profile-${i}"`);
     }
   });
 
-  it('flips a blank-network row to the pretty form once network is set', () => {
-    // The user types "LinkedIn" into the network field; because
-    // `mode.data` is `form.watch()`, the row re-renders as
-    // icon + `linkedin.com/in/` + username and the network field goes
-    // away. Verified here by rendering the post-typing state.
+  it('prints a set network as a "Network: value" label', () => {
     const set: ResumeData = {
       ...sampleResumeData,
       sections: {
@@ -651,11 +627,10 @@ describe('JakeTemplate — editor exposes every field it renders', () => {
         }
       }
     };
-    const html = renderEditable(set);
-    expect(html).toContain('linkedin.com/in/');
-    expect(html).not.toContain(
-      'data-testid="editable-sections.basics.profiles.0.network"'
-    );
+    const text = renderToStaticMarkup(
+      React.createElement(JakeTemplate, { data: set, editable: false })
+    ).replace(/<[^>]+>/g, '');
+    expect(text).toContain('LinkedIn: ada');
   });
 
   /**
@@ -688,16 +663,16 @@ describe('JakeTemplate — editor exposes every field it renders', () => {
     // the hook is declared, and no rendered-markup assertion can see
     // that. Two declarations on the same name is the bug.
     const src = readFileSync(
-      join(process.cwd(), 'components/resume-templates/jake.tsx'),
+      join(process.cwd(), 'components/resume-templates/document-template.tsx'),
       'utf8'
     );
-    const declarations = src.match(/useFieldArray\(\{/g) ?? [];
+    const declarations =
+      src.match(/useFieldArray\(\{[^}]*name: 'sections\.basics\.profiles'/g) ?? [];
     expect(declarations).toHaveLength(1);
     // …and the read-only half must not reach for form context.
-    const readOnly = src.slice(
-      src.indexOf('function JakeProfilesReadOnly'),
-      src.indexOf('function JakeProfilesReadOnly') + 1200
-    );
+    const roStart = src.indexOf('function ProfilesReadOnly');
+    const readOnly = src.slice(roStart, src.indexOf('\n}\n', roStart));
+    expect(readOnly.length).toBeGreaterThan(100);
     expect(readOnly).not.toContain('useFieldArray');
     expect(readOnly).not.toContain('useFormContext');
   });
@@ -735,12 +710,10 @@ describe('JakeTemplate — editor exposes every field it renders', () => {
     expect(html).not.toContain('data-testid="editable-');
     expect(html).not.toContain('keyword-chips-');
     expect(html).not.toContain('add-profile');
-    // …while still printing the values. The prefix and the username
-    // are separate spans by design (the prefix is static decoration,
-    // the username is a Field), so assert each half rather than the
-    // concatenated string.
-    expect(html).toContain('linkedin.com/in/');
-    expect(html).toContain('ada');
+    // …while still printing the values, as "Network: value".
+    const text = html.replace(/<[^>]+>/g, '');
+    expect(text).toContain('LinkedIn: ada');
+    expect(text).toContain('GitHub: ada-codes');
     expect(html).toContain('San Francisco, CA');
   });
 });
@@ -779,13 +752,11 @@ describe('JakeTemplate — section coverage', () => {
 
 describe('JakeTemplate — font wiring', () => {
   it('applies the serif font class to the article wrapper', () => {
-    // We use Tailwind's `font-serif` rather than next/font/google
-    // so the template renders correctly in vitest (which can't
-    // load Google Fonts at test time) and in any browser without
-    // a font-load delay. The class itself is the contract.
+    // The font stack comes from the shared style table (the Word
+    // export uses its first family), so the article carries it inline.
     const html = renderJake();
     const articleOpen = html.match(/<article[^>]*data-template="jake"[^>]*>/)?.[0];
     expect(articleOpen).toBeTruthy();
-    expect(articleOpen).toContain('font-serif');
+    expect(articleOpen).toMatch(/font-family:Georgia[^"]*serif/);
   });
 });

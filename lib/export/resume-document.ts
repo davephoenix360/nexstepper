@@ -45,6 +45,7 @@ import {
   workHighlightPath
 } from '@/lib/rich-text/paths';
 import { PRINTABLE_PART_SLUGS } from '@/lib/print/print-slugs';
+import { formatResumeDate, formatResumeDateRange } from '@/lib/format/resume-date';
 
 import { exportStyleFor, type ExportSectionSlug } from './template-styles';
 
@@ -60,34 +61,18 @@ export type ExportBlock =
   | { kind: 'entry'; runs: ExportRun[]; meta?: string }
   /** A sub-row inside an entry (a position under a company). */
   | { kind: 'subentry'; runs: ExportRun[]; meta?: string }
-  | { kind: 'paragraph'; runs: ExportRun[]; italic?: boolean }
+  /**
+   * `row`: one line of a list-like section (a skill category, an
+   * interest). Consecutive rows get the tight item gap between them.
+   */
+  | { kind: 'paragraph'; runs: ExportRun[]; italic?: boolean; row?: boolean }
   | { kind: 'bullet'; runs: ExportRun[] };
 
 const isSet = (v: string | undefined | null): v is string =>
   typeof v === 'string' && v.trim().length > 0;
 
-/**
- * Same rule as the templates' `DateRange`: a date that starts with a
- * four-digit year collapses to the year; anything else is kept as the
- * candidate typed it.
- */
-function formatDate(d: string | undefined): string {
-  if (!d || !d.trim()) return '';
-  const m = /^(\d{4})/.exec(d.trim());
-  return m ? m[1] : d.trim();
-}
-
-/**
- * "2020 – 2023", "2022 – Present", or "2024" alone when only the end
- * is set. Empty when neither is. Mirrors `DateRange`.
- */
-export function formatDateRange(start?: string, end?: string): string {
-  const s = formatDate(start);
-  const e = formatDate(end);
-  if (!s && !e) return '';
-  if (!s) return e;
-  return `${s} – ${e || 'Present'}`;
-}
+/** Same rule as the page (`lib/format/resume-date.ts`). */
+export const formatDateRange = formatResumeDateRange;
 
 /** A single location string, as printed: "Toronto, ON, CA". */
 function formatLocation(data: ResumeData): string {
@@ -252,6 +237,7 @@ export function buildResumeDocument(data: ResumeData): ExportBlock[] {
           : [];
         blocks.push({
           kind: 'paragraph',
+          row: true,
           runs: [...name, ...(name.length && keywords.length ? [plain(': ')] : []), ...keywords]
         });
       });
@@ -336,7 +322,7 @@ export function buildResumeDocument(data: ResumeData): ExportBlock[] {
           ],
           ', '
         );
-        const date = formatDate(a.date);
+        const date = formatResumeDate(a.date);
         if (titleRuns.length > 0 || date) {
           blocks.push({ kind: 'entry', runs: titleRuns, meta: date || undefined });
         }
@@ -354,7 +340,7 @@ export function buildResumeDocument(data: ResumeData): ExportBlock[] {
           ],
           ', '
         );
-        const date = formatDate(c.date);
+        const date = formatResumeDate(c.date);
         if (titleRuns.length > 0 || date) {
           blocks.push({ kind: 'entry', runs: titleRuns, meta: date || undefined });
         }
@@ -369,7 +355,7 @@ export function buildResumeDocument(data: ResumeData): ExportBlock[] {
           ],
           ', '
         );
-        const date = formatDate(p.releaseDate);
+        const date = formatResumeDate(p.releaseDate);
         if (titleRuns.length > 0 || date) {
           blocks.push({ kind: 'entry', runs: titleRuns, meta: date || undefined });
         }
@@ -379,19 +365,21 @@ export function buildResumeDocument(data: ResumeData): ExportBlock[] {
       });
     },
     languages: () => {
-      const langs = joinRuns(
-        sections.languages.map((l, i) => {
-          if (!isSet(l.language)) return [];
-          return [
+      // One row per language, like the editor (each row is its own
+      // add / remove / drag target there).
+      sections.languages.forEach((l, i) => {
+        if (!isSet(l.language)) return;
+        blocks.push({
+          kind: 'paragraph',
+          row: true,
+          runs: [
             ...leaf(entryPath('languages', i, 'language'), l.language),
             ...(isSet(l.fluency)
               ? [plain(' ('), ...leaf(entryPath('languages', i, 'fluency'), l.fluency), plain(')')]
               : [])
-          ];
-        }),
-        ', '
-      );
-      if (langs.length > 0) blocks.push({ kind: 'paragraph', runs: langs });
+          ]
+        });
+      });
     },
     interests: () => {
       sections.interests.forEach((it, i) => {
@@ -404,6 +392,7 @@ export function buildResumeDocument(data: ResumeData): ExportBlock[] {
         if (!isSet(it.name) && keywords.length === 0) return;
         blocks.push({
           kind: 'paragraph',
+          row: true,
           runs: [
             ...(isSet(it.name) ? leaf(entryPath('interests', i, 'name'), it.name) : []),
             ...(isSet(it.name) && keywords.length ? [plain(': ')] : []),

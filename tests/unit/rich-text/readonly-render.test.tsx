@@ -350,7 +350,7 @@ describe('<ClassicReadOnly> — the marks show', () => {
     );
     // The keyword run is a JOIN, so the separator stays outside the
     // marked run.
-    expect(html).toContain('— TS, <strong>JS</strong>');
+    expect(html).toContain('<span>TS, <strong>JS</strong></span>');
   });
 
   it('keeps the template chrome outside the marked run', () => {
@@ -367,11 +367,15 @@ describe('<ClassicReadOnly> — the marks show', () => {
     const html = renderToStaticMarkup(
       React.createElement(ClassicReadOnly, { data })
     );
+    // The separators and the "Minor: " label are their own spans,
+    // outside the marked leaf.
     expect(html).toContain(
-      'BS, <strong>Computer</strong> Science, Minor: Mathematics'
+      'data-rich-path="sections.education.0.degree.majors.0"><strong>Computer</strong> Science</span>'
     );
-    expect(html).toContain('GPA: <strong>3.9</strong>');
-    // React escapes the quote characters in text nodes.
-    expect(html).toContain('&quot;<strong>Great</strong> work.&quot;');
+    const withoutTags = html.replace(/<(?!\/?strong>)[^>]+>/g, '');
+    expect(withoutTags).toContain('BS, <strong>Computer</strong> Science, Minor: Mathematics');
+    expect(withoutTags).toContain('GPA: <strong>3.9</strong>');
+    // The reference is an italic line (no added quotes), as in Word.
+    expect(html).toContain('data-rich-path="sections.references.0.reference"><strong>Great</strong> work.');
   });
 });

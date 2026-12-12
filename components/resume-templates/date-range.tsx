@@ -61,6 +61,7 @@ import * as React from 'react';
 import { useController } from 'react-hook-form';
 
 import { EditableText } from '@/components/editable/editable-text';
+import { formatResumeDate } from '@/lib/format/resume-date';
 
 interface DateRangeProps {
   /** Start date, free-form (e.g. "2020-03-15" or "Mar 2020" or "2020"). */
@@ -73,14 +74,16 @@ interface DateRangeProps {
   startPath?: string;
   /** RHF path for the end field (editable mode only). */
   endPath?: string;
+  /**
+   * Replaces the outer span's type classes (size + colour). The shared
+   * document template sets dates in body type, matching the Word file.
+   */
+  className?: string;
 }
 
-/**
- * Trim, then if it starts with a 4-digit year, return just the year;
- * otherwise return the trimmed original. "2020-03-15" → "2020";
- * "Mar 2020" → "Mar 2020" (passed through so the user's own
- * formatting wins when they type a month).
- */
+const DEFAULT_DATE_CLASS = 'text-[10pt] whitespace-nowrap text-zinc-500';
+
+/** How a stored date reads on the page — see `lib/format/resume-date.ts`. */
 function formatDate(d: string | undefined): string {
   if (!d || !d.trim()) return '';
   const m = /^(\d{4})/.exec(d.trim());
@@ -92,7 +95,8 @@ export function DateRange({
   end,
   editable = false,
   startPath,
-  endPath
+  endPath,
+  className
 }: DateRangeProps) {
   // The editable path mounts a child component so its RHF hooks
   // (useController) only run when there's a FormProvider in
@@ -101,7 +105,7 @@ export function DateRange({
   // SSR with no provider.
   if (editable && startPath && endPath) {
     return (
-      <DateRangeEditable startPath={startPath} endPath={endPath} />
+      <DateRangeEditable startPath={startPath} endPath={endPath} className={className} />
     );
   }
 
@@ -122,14 +126,14 @@ export function DateRange({
   if (!hasAny) return null;
 
   return (
-    <span className="text-[10pt] whitespace-nowrap text-zinc-500">
+    <span className={className ?? DEFAULT_DATE_CLASS}>
       <span className={hasStart ? '' : 'mx-1.5 text-zinc-400'}>
         {s || '—'}
       </span>
       {showDash && (
         <span
           aria-hidden="true"
-          className="mx-1.5 text-zinc-400"
+          className={className === undefined ? 'mx-1.5 text-zinc-400' : DOCUMENT_DASH_CLASS}
           data-testid={`daterange-dash-readonly`}
         >
           –
@@ -147,12 +151,20 @@ export function DateRange({
  * parent can render in SSR / non-form contexts (e.g. tests)
  * without crashing on the missing FormProvider.
  */
+/**
+ * Document templates pass their own className and want the dash to read
+ * like the Word file: same colour as the dates, one word-space each side.
+ */
+const DOCUMENT_DASH_CLASS = 'mx-[0.25em]';
+
 function DateRangeEditable({
   startPath,
-  endPath
+  endPath,
+  className
 }: {
   startPath: string;
   endPath: string;
+  className?: string;
 }) {
   // useController subscribes to value changes via RHF's internal
   // subject. The start/end props from the parent would be the
@@ -176,7 +188,7 @@ function DateRangeEditable({
   const showDash = hasStart;
 
   return (
-    <span className="text-[10pt] whitespace-nowrap text-zinc-500">
+    <span className={className ?? DEFAULT_DATE_CLASS}>
       {/*
         `formatting={false}`: a date range is a COMPOSITE of two leaves
         (start, end) plus the separator between them, so there is no
@@ -187,14 +199,15 @@ function DateRangeEditable({
       */}
       <EditableText
         path={startPath}
-        placeholder="YYYY"
+        placeholder="Start"
         className="inline"
         formatting={false}
+        display={formatResumeDate}
       />
       {showDash && (
         <span
           aria-hidden="true"
-          className="mx-1.5 text-zinc-400"
+          className={className === undefined ? 'mx-1.5 text-zinc-400' : DOCUMENT_DASH_CLASS}
           data-testid={`daterange-dash-${startPath}`}
         >
           –
@@ -205,7 +218,13 @@ function DateRangeEditable({
         placeholder="Present"
         className="inline"
         formatting={false}
+        display={formatResumeDate}
       />
+      {/* The "Present" placeholder is editor chrome (print:hidden), but an
+          open-ended range still has to PRINT as "… – Present". */}
+      {hasStart && !hasEnd && (
+        <span className="hidden print:inline">Present</span>
+      )}
     </span>
   );
 }

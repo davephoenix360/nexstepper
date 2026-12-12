@@ -93,7 +93,24 @@ export interface EditableSectionProps<T> {
    * out of scope.
    */
   reorderable?: boolean;
+  /**
+   * Space between rows: `normal` = --resume-item-gap, `tight` = half of
+   * it (skill / language rows), `none` = the rows bring their own
+   * spacing (positions under a company). Matches the Word export.
+   */
+  gap?: 'normal' | 'tight' | 'none';
 }
+
+/**
+ * A flex column with `gap`, not `space-y`: the add-button row is hidden in
+ * print, and `space-y` would still leave a trailing margin on the last
+ * row because the hidden wrapper stays the last child.
+ */
+const ROW_GAP_CLASS = {
+  normal: 'flex flex-col gap-[var(--resume-item-gap)]',
+  tight: 'flex flex-col gap-[var(--resume-item-gap-tight)]',
+  none: 'flex flex-col'
+} as const;
 
 function EditableSectionInner<T>({
   path,
@@ -101,6 +118,7 @@ function EditableSectionInner<T>({
   testIdPrefix,
   defaultRow,
   reorderable = true,
+  gap = 'normal',
   children
 }: EditableSectionProps<T>) {
   const { control } = useFormContext();
@@ -216,7 +234,10 @@ function EditableSectionInner<T>({
         id={field.id}
         ariaLabel={`Drag to reorder ${sectionLabel}`}
         dataTestId={`${testIdPrefix}-${i}`}
-        className="group/edit-row relative pl-6"
+        // No left padding: the drag handle sits in the page margin
+        // (see SortableRow), so a row's text starts exactly where the
+        // printed and Word versions start it.
+        className="group/edit-row relative"
       >
         {children(i)}
         {removeButton}
@@ -241,9 +262,9 @@ function EditableSectionInner<T>({
 
   if (!reorderable) {
     return (
-      <div className="space-y-[var(--resume-item-gap)]">
+      <div className={ROW_GAP_CLASS[gap]}>
         {rows}
-        <div className="flex items-center gap-1">
+        <div className="no-print flex items-center gap-1">
           {sectionAttention}
           {addButton}
         </div>
@@ -263,9 +284,9 @@ function EditableSectionInner<T>({
       onDragCancel={() => setActiveId(null)}
     >
       <SortableContext items={itemIds} strategy={verticalListSortingStrategy}>
-        <div className="space-y-[var(--resume-item-gap)]">
+        <div className={ROW_GAP_CLASS[gap]}>
           {rows}
-          <div className="flex items-center gap-1">
+          <div className="no-print flex items-center gap-1">
             {sectionAttention}
             {addButton}
           </div>

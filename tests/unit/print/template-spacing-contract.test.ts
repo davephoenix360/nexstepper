@@ -53,6 +53,19 @@ const read = (file: string) =>
   readFileSync(resolve(process.cwd(), file), 'utf8');
 
 /**
+ * Every template is now a thin wrapper around the shared
+ * `DocumentTemplate` (one layout for editor, print and Word export).
+ * A wrapper that delegates is checked through the shared file.
+ */
+const DOCUMENT_TEMPLATE = 'components/resume-templates/document-template.tsx';
+const readTemplate = (file: string) => {
+  const src = read(file);
+  // classic-readonly renders <ClassicTemplate editable={false}>, which
+  // is itself a DocumentTemplate wrapper.
+  return /<(?:DocumentTemplate|ClassicTemplate)\b/.test(src) ? src + read(DOCUMENT_TEMPLATE) : src;
+};
+
+/**
  * The variables each template MUST read, and why.
  *
  * `paperWidth` and `margin` are read by every template (the paper and
@@ -70,7 +83,7 @@ describe('every template honours the paper width and the page margin', () => {
   for (const file of TEMPLATE_FILES) {
     for (const variable of REQUIRED_PER_TEMPLATE) {
       it(`${file} reads ${variable}`, () => {
-        expect(read(file)).toContain(variable);
+        expect(readTemplate(file)).toContain(variable);
       });
     }
   }

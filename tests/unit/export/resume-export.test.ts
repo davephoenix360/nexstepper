@@ -47,7 +47,10 @@ function readZipEntry(buf: Buffer, name: string): string | null {
 
 describe('formatDateRange', () => {
   it('mirrors the template DateRange rules', () => {
-    expect(formatDateRange('2020-03-15', '2023-01-01')).toBe('2020 – 2023');
+    // ISO dates (what the parser stores) read as "Mon YYYY", like a
+    // person would write them; anything typed is kept as typed.
+    expect(formatDateRange('2020-03-15', '2023-01-01')).toBe('Mar 2020 – Jan 2023');
+    expect(formatDateRange('2019', '2022')).toBe('2019 – 2022');
     expect(formatDateRange('May 2022', '')).toBe('May 2022 – Present');
     expect(formatDateRange('', '2024')).toBe('2024');
     expect(formatDateRange('', '')).toBe('');
@@ -63,7 +66,7 @@ describe('resumeToPlainText', () => {
     expect(lines[1]).toBe('Programmer');
     expect(text).toContain('rhendriks@mail.com | (912) 555-4321 | San Francisco, California, US');
     expect(text).toContain('Twitter: https://twitter.com/rhendriks');
-    expect(text).toContain('CEO / Super Coder (2013 – 2014)');
+    expect(text).toContain('CEO / Super Coder (Dec 2013 – Dec 2014)');
     expect(text).toContain(
       '- Built an algorithm that compresses data so efficiently it triggered a lawsuit from Big Content.'
     );
