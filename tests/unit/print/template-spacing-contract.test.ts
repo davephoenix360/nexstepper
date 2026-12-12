@@ -247,6 +247,16 @@ describe('the stylesheet declares every variable', () => {
     // which a `[^}]*` pattern would trip over.
     const pageBlock = CSS.slice(CSS.indexOf('@page {'));
     expect(pageBlock).toMatch(/size:\s*var\(--resume-paper-size/);
-    expect(pageBlock).toMatch(/margin:\s*var\(--resume-margin/);
+    // The margin falls back to --resume-margin; --print-page-margin
+    // zeroes it on Chromium so the browser has no room for its own
+    // headers and footers (lib/print/print-sheet.ts).
+    expect(pageBlock).toMatch(/margin:\s*var\(--print-page-margin,\s*var\(--resume-margin/);
+  });
+
+  it('puts the margin back as padding on every printed page when the page margin is zeroed', () => {
+    const block = CSS.slice(CSS.indexOf("html[data-print-sheet='padded'] {"));
+    expect(block).toMatch(/--print-page-margin:\s*0/);
+    expect(block).toMatch(/\.printable\s*\{[^}]*padding:\s*var\(--resume-margin/);
+    expect(block).toMatch(/box-decoration-break:\s*clone/);
   });
 });

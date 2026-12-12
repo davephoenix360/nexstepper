@@ -562,7 +562,36 @@
     `.printable { padding: var(--resume-margin) }` does resolve the
     descendant value — so the preview changed while the PDF did not.
   */
-  margin: var(--resume-margin, 0.5in);
+  /*
+    `--print-page-margin` is 0 on Chromium, where the margin moves onto
+    `.printable` as padding so the browser has no room for its own
+    headers and footers (see the rule below and lib/print/print-sheet.ts).
+  */
+  margin: var(--print-page-margin, var(--resume-margin, 0.5in));
+}
+
+/*
+  No browser headers / footers on the printout (Chromium).
+
+  Chrome draws its "Headers and footers" (date, title, URL, page
+  numbers) inside the @page margin and leaves them out when that margin
+  is 0. With `data-print-sheet="padded"` on <html> (set by
+  PrintSettingsVars, Chromium only), the page margin is 0 and the same
+  inset is padding on `.printable`. `box-decoration-break: clone` repeats
+  the padding on every printed page, so page 2 keeps its top margin.
+  Measured in Chromium 2026-12-12: same text positions and page breaks
+  as the @page-margin layout.
+*/
+@media print {
+  html[data-print-sheet='padded'] {
+    --print-page-margin: 0in;
+  }
+  html[data-print-sheet='padded'] .printable {
+    padding: var(--resume-margin, 0.5in) !important;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    box-sizing: border-box;
+  }
 }
 
 /*
