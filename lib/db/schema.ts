@@ -627,11 +627,9 @@ export const resumeAnalyses = pgTable(
  *
  * ## Shape
  *
- * `body` is plain text: paragraphs separated by a blank line,
- * greeting and sign-off included, so the user can edit every word.
- * The letterhead (name + contact line) is NOT stored — it is rendered
- * from the variant's `basics` at view time, so fixing a typo in the
- * resume header fixes the letter too.
+ * `content` is the structured letter (see the column comment); `body`
+ * is its plain-text rendering. The letterhead starts from the variant's
+ * `basics` but is the user's to edit once the letter exists.
  *
  * `jdHash` records which job description the last generation read
  * (same digest as `resume_analyses.jd_hash`). When the variant's JD
@@ -656,6 +654,16 @@ export const coverLetters = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
     body: text('body').notNull().default(''),
+    /**
+     * The structured letter (letterhead, date, recipient, subject,
+     * greeting, body, closing, P.S.) — shape pinned by
+     * `coverLetterContentSchema` in `lib/cover-letter/document.ts` and
+     * re-validated on read. When present it is the source of truth and
+     * `body` holds its plain-text rendering (for the data export). Null
+     * for letters saved before the structured editor (migration 0015);
+     * those are upgraded from `body` on first open.
+     */
+    content: jsonb('content').$type<unknown>(),
     jdHash: text('jd_hash'),
     generatedAt: timestamp('generated_at'),
     createdAt: timestamp('created_at').notNull().defaultNow(),

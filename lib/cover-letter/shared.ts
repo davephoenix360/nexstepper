@@ -32,7 +32,10 @@ export const COVER_LETTER_PRESETS = [
 
 export const saveCoverLetterSchema = z.object({
   resumeId: z.string().min(1).max(100),
-  body: z.string().max(COVER_LETTER_MAX_CHARS)
+  /** Validated against `coverLetterContentSchema` in the action. */
+  content: z.unknown(),
+  /** The browser's "today" label, so the stored plain text matches the print. */
+  todayLabel: z.string().max(60).optional().default('')
 });
 
 export const generateCoverLetterSchema = z.object({
@@ -48,8 +51,13 @@ export const generateCoverLetterSchema = z.object({
     .max(COVER_LETTER_MAX_INSTRUCTIONS)
     .optional()
     .default(''),
-  /** The draft on screen, possibly with unsaved edits. */
-  currentBody: z.string().max(COVER_LETTER_MAX_CHARS).optional().default('')
+  /**
+   * The letter on screen, possibly with unsaved edits. The AI rewrites
+   * only its greeting and body; everything else the user set (letterhead,
+   * recipient, closing…) is kept as it is.
+   */
+  content: z.unknown().optional(),
+  todayLabel: z.string().max(60).optional().default('')
 });
 
 export type SaveCoverLetterInput = z.infer<typeof saveCoverLetterSchema>;

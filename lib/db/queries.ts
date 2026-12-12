@@ -2308,16 +2308,21 @@ export async function upsertCoverLetter({
   resumeId,
   userId,
   body,
+  content,
   generated
 }: {
   resumeId: string;
   userId: string;
+  /** Plain-text rendering of the whole letter. */
   body: string;
+  /** The structured letter (`CoverLetterContent`), validated by the caller. */
+  content: unknown;
   generated?: { jdHash: string };
 }): Promise<CoverLetter | null> {
   const now = new Date();
   const set: Partial<typeof coverLetters.$inferInsert> = {
     body,
+    content,
     updatedAt: now
   };
   if (generated) {
@@ -2332,6 +2337,7 @@ export async function upsertCoverLetter({
       resumeId,
       userId,
       body,
+      content,
       jdHash: generated?.jdHash ?? null,
       generatedAt: generated ? now : null
     })

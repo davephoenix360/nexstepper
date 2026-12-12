@@ -8,6 +8,14 @@ import { getCoverLetter, getResume, upsertCoverLetter } from '@/lib/db/queries';
 import { hashJobDescription } from '@/lib/chat/first-session-analysis';
 import { generateCoverLetter } from '@/lib/cover-letter/generate';
 import {
+  coerceCoverLetterContent,
+  coverLetterToPlainText,
+  defaultCoverLetterContent,
+  formatLetterDate,
+  splitLetterText,
+  type CoverLetterContent
+} from '@/lib/cover-letter/document';
+import {
   cooldownSecondsLeft,
   generateCoverLetterSchema,
   saveCoverLetterSchema
@@ -29,38 +37,39 @@ import { PostHogEvents } from '@/lib/posthog/events';
  */
 
 type ActionResult =
-  | { ok: true; body: string; generatedAt: string | null; updatedAt: string }
+  | { ok: true; content: CoverLetterContent; updatedAt: string }
   | { ok: false; error: string };
+
+const MASTER_ERROR = 'Cover letters belong to tailored variants, not the master resume.';
 
 export async function saveCoverLetterAction(input: unknown): Promise<ActionResult> {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user) return { ok: false, error: 'Not signed in' };
 
   const parsed = saveCoverLetterSchema.safeParse(input);
-  if (!parsed.success) {
-    return { ok: false, error: 'The letter is too long to save.' };
+  if (!parsed.success) return { ok: false, error: 'Invalid input' };
+  const content = coerceCoverLetterContent(parsed.data.content);
+  if (!content) {
+    return { ok: false, error: 'The letter could not be saved. A field may be too long.' };
   }
 
   const existing = await getResume(parsed.data.resumeId, session.user.id);
   if (!existing) return { ok: false, error: 'Resume not found' };
-  if (existing.resume.isMaster) {
-    return { ok: false, error: 'Cover letters belong to tailored variants, not the master resume.' };
-  }
+  if (existing.resume.isMaster) return { ok: false, error: MASTER_ERROR };
 
   const row = await upsertCoverLetter({
     resumeId: parsed.data.resumeId,
     userId: session.user.id,
-    body: parsed.data.body
+    content,
+    body: coverLetterToPlainText(
+      content,
+      parsed.data.todayLabel || formatLetterDate(new Date(), 'en-US')
+    )
   });
   if (!row) return { ok: false, error: 'Could not save the letter.' };
 
   revalidatePath(`/dashboard/resumes/${parsed.data.resumeId}/cover-letter`);
-  return {
-    ok: true,
-    body: row.body,
-    generatedAt: row.generatedAt?.toISOString() ?? null,
-    updatedAt: row.updatedAt.toISOString()
-  };
+  return { ok: true, content, updatedAt: row.updatedAt.toISOString() };
 }
 
 export async function generateCoverLetterAction(input: unknown): Promise<ActionResult> {
@@ -69,13 +78,11 @@ export async function generateCoverLetterAction(input: unknown): Promise<ActionR
 
   const parsed = generateCoverLetterSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: 'Invalid input' };
-  const { resumeId, instructions, currentBody } = parsed.data;
+  const { resumeId, instructions, todayLabel } = parsed.data;
 
   const existing = await getResume(resumeId, session.user.id);
   if (!existing) return { ok: false, error: 'Resume not found' };
-  if (existing.resume.isMaster) {
-    return { ok: false, error: 'Cover letters belong to tailored variants, not the master resume.' };
-  }
+  if (existing.resume.isMaster) return { ok: false, error: MASTER_ERROR };
 
   const job = existing.data.jobContext ?? null;
   const jdText = job?.description?.trim() ?? '';
@@ -89,13 +96,28 @@ export async function generateCoverLetterAction(input: unknown): Promise<ActionR
     return { ok: false, error: `Give it ${wait} more second${wait === 1 ? '' : 's'} before generating again.` };
   }
 
+  // The letter the user is looking at (unsaved edits included), else the
+  // stored one, else a fresh default. Only greeting + body get rewritten.
+  const base: CoverLetterContent =
+    coerceCoverLetterContent(parsed.data.content) ??
+    coerceCoverLetterContent(current?.content) ??
+    defaultCoverLetterContent({
+      basics: existing.data.sections.basics,
+      templateId: existing.data.template,
+      jobTitle: job?.title,
+      company: job?.company
+    });
+
+  const draft = [base.greeting.trim(), base.body.trim()].filter(Boolean).join('\n\n');
+  const revising = Boolean(instructions && base.body.trim());
+
   const result = await generateCoverLetter({
     resume: existing.data,
     jobDescription: jdText,
     jobTitle: job?.title,
     company: job?.company,
     instructions,
-    currentBody
+    currentBody: revising ? draft : ''
   });
 
   if (!result.ok) {
@@ -107,10 +129,21 @@ export async function generateCoverLetterAction(input: unknown): Promise<ActionR
     return { ok: false, error: message };
   }
 
+  const split = splitLetterText(result.body);
+  if (!split.body.trim()) {
+    return { ok: false, error: 'The AI returned an empty letter. Try again.' };
+  }
+  const content: CoverLetterContent = {
+    ...base,
+    greeting: split.greeting ?? base.greeting,
+    body: split.body
+  };
+
   const row = await upsertCoverLetter({
     resumeId,
     userId: session.user.id,
-    body: result.body,
+    content,
+    body: coverLetterToPlainText(content, todayLabel || formatLetterDate(new Date(), 'en-US')),
     generated: { jdHash: hashJobDescription(jdText) }
   });
   if (!row) return { ok: false, error: 'Could not save the letter.' };
@@ -118,7 +151,7 @@ export async function generateCoverLetterAction(input: unknown): Promise<ActionR
   try {
     trackServer(session.user.id, PostHogEvents.COVER_LETTER_GENERATED, {
       resumeId,
-      mode: instructions && currentBody.trim() ? 'revise' : 'fresh',
+      mode: revising ? 'revise' : 'fresh',
       modelUsed: result.modelUsed
     });
   } catch {
@@ -126,10 +159,5 @@ export async function generateCoverLetterAction(input: unknown): Promise<ActionR
   }
 
   revalidatePath(`/dashboard/resumes/${resumeId}/cover-letter`);
-  return {
-    ok: true,
-    body: row.body,
-    generatedAt: row.generatedAt?.toISOString() ?? null,
-    updatedAt: row.updatedAt.toISOString()
-  };
+  return { ok: true, content, updatedAt: row.updatedAt.toISOString() };
 }

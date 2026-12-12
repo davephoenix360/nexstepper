@@ -128,6 +128,7 @@ export async function exportUserData(): Promise<ExportUserResult> {
       id: c.id,
       resumeId: c.resumeId,
       body: c.body,
+      content: c.content ?? null,
       generatedAt: c.generatedAt?.toISOString() ?? null,
       createdAt: c.createdAt.toISOString(),
       updatedAt: c.updatedAt.toISOString()

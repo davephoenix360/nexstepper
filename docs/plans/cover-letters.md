@@ -111,7 +111,40 @@ Key decisions:
   (`id`, `resume_id` FK cascade + unique, `user_id` FK cascade, `body`,
   `jd_hash`, `generated_at`, timestamps) and an index on `user_id`.
   Additive only; no existing table changes.
+- Migration `0015_cover_letter_content.sql`: nullable `content` jsonb on
+  `cover_letters` holding the structured letter (below). `body` stays as
+  a plain-text copy in print order, for the data export. A separate
+  migration, not an edit to 0014, because 0014 may already be applied
+  in dev.
 - No env vars.
+
+## Document structure (added 2026-12-12)
+
+The founder asked for proper letter formatting, a customizable header,
+and a closing with sign-off, name, signature and custom text. The
+letter is a standard business letter, modelled in
+`lib/cover-letter/document.ts` (`coverLetterContentSchema`, version 1):
+
+| Part | Editable as |
+|---|---|
+| Letterhead | A list of lines: text plus style (Name, Headline, Normal, Small grey). Add, delete, drag to reorder (mouse, touch or keyboard). Align left, center or right; divider on or off; "Reset from resume". Defaults come from the resume basics and the template's header style. |
+| Date | On/off; blank prints today's date in the browser locale. |
+| Recipient | On/off, multi-line address. Defaults to "Hiring Manager" plus the company. |
+| Subject | On/off ("Re: Application for X"). Off by default. |
+| Greeting | Text. The AI writes it; the user can change it. |
+| Body | Paragraphs. The only part the AI writes besides the greeting. |
+| Closing | Sign-off (with common suggestions), an optional typed signature in a handwriting face (otherwise blank space for a pen signature), then a reorderable list of lines (name, title, contact). |
+| P.S. and enclosures | On/off free text after the closing. |
+
+Generating or revising only replaces the greeting and body:
+`splitLetterText` takes the greeting off the top of the AI output and
+drops any sign-off and name it added at the end, and the prompt tells
+the model not to write a sign-off. Letters saved before this change
+(body only) are upgraded on load by the same split.
+
+Deliberately not done in this iteration: free-form drag-anywhere blocks
+on the page. The letter keeps a fixed business-letter order, and the
+customization happens inside each part.
 
 ## Dependencies
 
