@@ -22,10 +22,11 @@ Writing rules:
 - The middle connects two or three of the job's most important requirements to specific evidence from the resume, with the resume's own numbers when it has them.
 - Close with a short, confident call to action. No grovelling.
 - Plain, direct, human. No cliches ("passionate", "synergy", "fast-paced environment", "hit the ground running", "I believe I would be a great fit"), no em dashes, no exclamation marks.
-- Start with a greeting line ("Dear Hiring Manager," or "Dear <Company> team," when the company is known; use a person's name only if the job description gives one). End with "Sincerely," on its own line followed by the candidate's name on the next line.
+- Start with a greeting line on its own ("Dear Hiring Manager," or "Dear <Company> Hiring Team," when the company is known; use a person's name only if the job description gives one).
+- Do NOT write a sign-off, signature or the candidate's name at the end. The app adds the closing ("Sincerely," and the name) itself.
 
 Output format:
-- Plain text only. No Markdown, no asterisks, no headings, no bullet points, no subject line, no date, no addresses. The app adds the letterhead.
+- Plain text only. No Markdown, no asterisks, no headings, no bullet points, no subject line, no date, no addresses. The app adds the letterhead, date, recipient and closing.
 - Separate paragraphs with one blank line.
 - Output ONLY the letter, with no preamble or closing remarks.`;
 

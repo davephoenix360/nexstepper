@@ -101,19 +101,18 @@ describe('cooldownSecondsLeft', () => {
 });
 
 describe('input schemas', () => {
-  it('rejects a body over the cap', () => {
+  it('requires a resume id and caps the date label', () => {
+    expect(saveCoverLetterSchema.safeParse({ content: {} }).success).toBe(false);
     expect(
-      saveCoverLetterSchema.safeParse({
-        resumeId: 'r1',
-        body: 'x'.repeat(COVER_LETTER_MAX_CHARS + 1)
-      }).success
+      saveCoverLetterSchema.safeParse({ resumeId: 'r1', content: {}, todayLabel: 'x'.repeat(61) })
+        .success
     ).toBe(false);
   });
 
-  it('defaults instructions and current body to empty strings', () => {
+  it('defaults instructions and the date label to empty strings', () => {
     const parsed = generateCoverLetterSchema.parse({ resumeId: 'r1' });
     expect(parsed.instructions).toBe('');
-    expect(parsed.currentBody).toBe('');
+    expect(parsed.todayLabel).toBe('');
   });
 
   it('rejects an over-long note', () => {

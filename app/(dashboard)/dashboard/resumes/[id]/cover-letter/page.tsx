@@ -18,6 +18,12 @@ import {
 import { isProEffective } from '@/lib/billing/types';
 import { hashJobDescription } from '@/lib/chat/first-session-analysis';
 import {
+  coerceCoverLetterContent,
+  defaultCoverLetterContent,
+  splitLetterText,
+  type CoverLetterContent
+} from '@/lib/cover-letter/document';
+import {
   coercePrintSettings,
   printSettingsToCssVars
 } from '@/lib/print-settings';
@@ -90,6 +96,22 @@ export default async function CoverLetterPage({
   const job = data.jobContext;
   const target = [job?.title, job?.company].filter(Boolean).join(' at ');
 
+  // Structured content when saved; a letter from before the structured
+  // editor (plain body only) is upgraded by splitting its greeting off.
+  const initialContent: CoverLetterContent = (() => {
+    const stored = coerceCoverLetterContent(letter?.content);
+    if (stored) return stored;
+    const base = defaultCoverLetterContent({
+      basics: data.sections.basics,
+      templateId: data.template,
+      jobTitle: job?.title,
+      company: job?.company
+    });
+    if (!letter?.body?.trim()) return base;
+    const split = splitLetterText(letter.body);
+    return { ...base, greeting: split.greeting ?? base.greeting, body: split.body };
+  })();
+
   return (
     <section className="printable-root flex-1 p-4 lg:p-8 space-y-6 max-w-7xl mx-auto">
       <header className="no-print space-y-1">
@@ -118,7 +140,7 @@ export default async function CoverLetterPage({
         basics={data.sections.basics}
         templateId={data.template}
         printVars={printVars}
-        initialBody={letter?.body ?? ''}
+        initialContent={initialContent}
         hasJobDescription={jdText.length > 0}
         aiLockedMessage={aiAllowed ? null : coverLetterUpgradeMessage(plan)}
       />

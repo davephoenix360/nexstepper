@@ -2,104 +2,187 @@ import type { CSSProperties } from 'react';
 
 import { cn } from '@/lib/utils';
 import { splitCoverLetterParagraphs } from '@/lib/cover-letter/shared';
-import {
-  EXECUTIVE_TEMPLATE_META,
-  JAKE_TEMPLATE_META
-} from '@/components/resume-templates/meta';
-import type { ResumeData } from '@/lib/resume-schema';
+import type { CoverLetterContent, LetterLine } from '@/lib/cover-letter/document';
+import { DOC_SIZES, exportStyleFor, type ExportStyle } from '@/lib/export/template-styles';
 
 /**
- * The printable cover letter — letterhead + body, at paper size.
+ * The printable cover letter, laid out as a standard business letter:
+ * letterhead → date → recipient → subject → greeting → body → closing
+ * (sign-off, optional typed signature, name lines) → P.S.
  *
  * Plan: docs/plans/cover-letters.md
  *
- * Styled to sit beside the variant's resume: the serif templates
- * (Executive, Jake) get a serif letter, the rest a sans letter, and
- * the variant's own print settings (margin, paper size, font size,
- * line height) apply through the same `.printable` CSS variables the
- * resume uses, so the two pages print as a matching pair.
+ * Typography comes from the variant's template through the same
+ * `EXPORT_STYLES` table the resume, the PDF and the Word export read
+ * (font stack, name size and case, header rule, colours), so the letter
+ * and the resume print as a matching pair. The variant's own print
+ * settings (margin, paper size, font size, line height) apply through
+ * the `.printable` CSS variables.
  *
- * The body paragraphs carry `text-[11pt]`, which is the class the
- * global print rules re-point at `--resume-font-size`, so the
- * variant's font-size control moves the letter too.
- *
- * Pure render: the letterhead comes from the resume's `basics`, so a
- * fix to the resume header fixes the letter.
+ * Body-text elements carry `text-[11pt]`, the class the global print
+ * rules re-point (with `!important`) at `--resume-font-size` and
+ * `--resume-line-height`. The letterhead / closing lines and the
+ * signature deliberately do NOT carry it, because they size themselves
+ * in `em` from the inherited base size and the rule would flatten them.
  */
-export function letterFontClass(templateId: string | undefined | null): string {
-  return templateId === EXECUTIVE_TEMPLATE_META.id || templateId === JAKE_TEMPLATE_META.id
-    ? 'font-serif'
-    : 'font-sans';
+
+/** Handwriting faces most systems ship; `cursive` is the last resort. */
+export const SIGNATURE_FONT_STACK =
+  "'Segoe Script', 'Brush Script MT', 'Snell Roundhand', 'Apple Chancery', 'URW Chancery L', cursive";
+
+const hex = (c?: string) => (c ? `#${c}` : undefined);
+
+/** Inline style for one letterhead / closing line, by its style. */
+export function letterLineStyle(
+  line: Pick<LetterLine, 'style'>,
+  style: ExportStyle,
+  where: 'letterhead' | 'closing'
+): CSSProperties {
+  switch (line.style) {
+    case 'name':
+      return where === 'letterhead'
+        ? {
+            fontSize: `${style.name.sizeEm}em`,
+            fontWeight: style.name.bold ? 700 : 400,
+            textTransform: style.name.allCaps ? 'uppercase' : undefined,
+            fontVariant: style.name.smallCaps ? 'small-caps' : undefined,
+            lineHeight: 1.1,
+            color: '#18181b'
+          }
+        : { fontWeight: 700 };
+    case 'title':
+      return {
+        fontSize: where === 'letterhead' ? `${DOC_SIZES.headline}em` : undefined,
+        textTransform: style.headline.allCaps ? 'uppercase' : undefined,
+        fontStyle: style.headline.italic ? 'italic' : undefined,
+        letterSpacing: style.headline.allCaps ? '0.04em' : undefined,
+        color: '#3f3f46'
+      };
+    case 'muted':
+      return { fontSize: `${DOC_SIZES.small}em`, color: hex(style.contactColor) ?? '#52525b' };
+    default:
+      return {};
+  }
 }
 
-export function letterContactLine(basics: ResumeData['sections']['basics']): string {
-  const place = [basics.location?.city, basics.location?.region]
-    .map((v) => (v ?? '').trim())
-    .filter(Boolean)
-    .join(', ');
-  return [basics.email, basics.phone, basics.url, place]
-    .map((v) => (v ?? '').trim())
-    .filter(Boolean)
-    .join(' · ');
+function Lines({
+  lines,
+  style,
+  where,
+  className
+}: {
+  lines: LetterLine[];
+  style: ExportStyle;
+  where: 'letterhead' | 'closing';
+  className?: string;
+}) {
+  const visible = lines.filter((l) => l.text.trim());
+  if (visible.length === 0) return null;
+  return (
+    <div className={className}>
+      {visible.map((l) => (
+        <p
+          key={l.id}
+          // No `text-[11pt]` here: the print rule that re-points it is
+          // `!important` and would flatten the name's size.
+          className="whitespace-pre-line leading-snug"
+          style={letterLineStyle(l, style, where)}
+          data-line-style={l.style}
+        >
+          {l.text}
+        </p>
+      ))}
+    </div>
+  );
 }
 
 export function CoverLetterDocument({
-  basics,
+  content,
   templateId,
-  body,
-  dateLabel,
-  style
+  todayLabel,
+  style: cssVars
 }: {
-  basics: ResumeData['sections']['basics'];
+  content: CoverLetterContent;
   templateId: string | undefined | null;
-  body: string;
-  /** Rendered under the letterhead; omitted when empty. */
-  dateLabel?: string;
+  /** Printed when the date block is on and has no custom text. */
+  todayLabel?: string;
   style?: CSSProperties;
 }) {
-  const paragraphs = splitCoverLetterParagraphs(body);
-  const contact = letterContactLine(basics);
+  const style = exportStyleFor(templateId);
+  const paragraphs = splitCoverLetterParagraphs(content.body);
+  const { letterhead, closing } = content;
+  const dateText = content.date.text.trim() || todayLabel || '';
+  const alignClass =
+    letterhead.align === 'center'
+      ? 'text-center'
+      : letterhead.align === 'right'
+        ? 'text-right'
+        : 'text-left';
+
+  const hasLetterhead = letterhead.lines.some((l) => l.text.trim());
+  const signature =
+    closing.signature.style === 'script' ? closing.signature.text.trim() : '';
 
   return (
     <div
       className="printable bg-white text-zinc-900 shadow-sm print:shadow-none"
-      style={style}
+      style={cssVars}
       data-testid="cover-letter-document"
     >
       <article
-        className={cn(
-          'mx-auto w-full max-w-[var(--resume-paper-width)] p-[var(--resume-margin)] print:max-w-none print:p-0',
-          letterFontClass(templateId)
-        )}
+        className="mx-auto w-full max-w-[var(--resume-paper-width)] p-[var(--resume-margin)] print:max-w-none print:p-0"
+        style={{ fontFamily: style.fontStack }}
+        data-template={style.id}
       >
-        <header className="mb-6 border-b border-zinc-300 pb-3">
-          {basics.name ? (
-            <h1 className="text-[20pt] font-semibold leading-tight tracking-tight">
-              {basics.name}
-            </h1>
-          ) : null}
-          {basics.label ? (
-            <p className="text-[11pt] text-zinc-700">{basics.label}</p>
-          ) : null}
-          {contact ? (
-            <p className="mt-1 text-[10pt] text-zinc-600">{contact}</p>
-          ) : null}
-        </header>
+        {hasLetterhead ? (
+          <header
+            className={cn('mb-[1.6em] pb-[0.6em]', alignClass)}
+            style={
+              letterhead.divider
+                ? {
+                    borderBottom: `${Math.max(1, (style.headerRule?.sizeEighths ?? 6) / 6)}px solid ${
+                      hex(style.headerRule?.color) ?? '#d4d4d8'
+                    }`
+                  }
+                : undefined
+            }
+            data-testid="cover-letter-letterhead"
+          >
+            <Lines lines={letterhead.lines} style={style} where="letterhead" className="space-y-[0.15em]" />
+          </header>
+        ) : null}
 
-        {dateLabel ? (
-          // The date is computed in the browser's locale and time zone,
-          // so it can differ from the server render by design.
-          <p className="mb-5 text-[11pt]" suppressHydrationWarning>
-            {dateLabel}
+        {content.date.show && dateText ? (
+          // Today's date is computed in the browser's locale, so it can
+          // differ from the server render by design.
+          <p className="mb-[1.2em] text-[11pt]" suppressHydrationWarning>
+            {dateText}
           </p>
         ) : null}
 
+        {content.recipient.show && content.recipient.text.trim() ? (
+          <p className="mb-[1.2em] whitespace-pre-line text-[11pt]" data-testid="cover-letter-recipient">
+            {content.recipient.text.trim()}
+          </p>
+        ) : null}
+
+        {content.subject.show && content.subject.text.trim() ? (
+          <p className="mb-[1.2em] text-[11pt] font-semibold" data-testid="cover-letter-subject">
+            {content.subject.text.trim()}
+          </p>
+        ) : null}
+
+        {content.greeting.trim() ? (
+          <p className="mb-[1em] text-[11pt]">{content.greeting.trim()}</p>
+        ) : null}
+
         {paragraphs.length > 0 ? (
-          <div className="space-y-4">
+          <div className="space-y-[0.9em]">
             {paragraphs.map((p, i) => (
               <p
                 key={i}
                 className="whitespace-pre-line text-[11pt] leading-[var(--resume-line-height)]"
+                data-testid="cover-letter-paragraph"
               >
                 {p}
               </p>
@@ -107,9 +190,32 @@ export function CoverLetterDocument({
           </div>
         ) : (
           <p className="text-[11pt] italic text-zinc-400 print:hidden">
-            Your letter will appear here.
+            Your letter will appear here. Generate a draft or type it in the editor.
           </p>
         )}
+
+        <div className="mt-[1.4em] break-inside-avoid" data-testid="cover-letter-closing">
+          {closing.signOff.trim() ? <p className="text-[11pt]">{closing.signOff.trim()}</p> : null}
+          {signature ? (
+            <p
+              className="mt-[0.4em]"
+              style={{ fontFamily: SIGNATURE_FONT_STACK, fontSize: '1.9em', lineHeight: 1.2 }}
+              data-testid="cover-letter-signature"
+            >
+              {signature}
+            </p>
+          ) : (
+            // Room for a handwritten signature on a printed copy.
+            <div className="h-[1.8em]" aria-hidden="true" />
+          )}
+          <Lines lines={closing.lines} style={style} where="closing" className="space-y-[0.1em]" />
+        </div>
+
+        {content.postscript.show && content.postscript.text.trim() ? (
+          <p className="mt-[1.6em] whitespace-pre-line text-[11pt]" data-testid="cover-letter-postscript">
+            {content.postscript.text.trim()}
+          </p>
+        ) : null}
       </article>
     </div>
   );

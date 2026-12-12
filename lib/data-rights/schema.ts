@@ -133,6 +133,8 @@ export const exportCoverLetterSchema = z.object({
   id: z.string(),
   resumeId: z.string(),
   body: z.string(),
+  /** The structured letter (letterhead, recipient, closing…), or null. */
+  content: z.unknown(),
   generatedAt: z.string().nullable(),
   createdAt: z.string(),
   updatedAt: z.string()
