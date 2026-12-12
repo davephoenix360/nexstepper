@@ -62,6 +62,7 @@ import {
   printSettingsToCssVars
 } from '@/lib/print-settings';
 import { triggerPrint } from '@/lib/print/safe-print';
+import { ExportMenu } from '@/components/export/export-menu';
 import { PrintSettingsVars } from './print-settings-vars';
 import { saveResumeAction, autosaveResumeAction } from '@/app/(dashboard)/dashboard/resumes/actions';
 import { InlineIssueTip, pathToSectionId } from '@/lib/inline-issue';
@@ -393,6 +394,19 @@ export function EditableResume({
               <Printer className="mr-2 size-4" />
               Print / Save as PDF
             </Button>
+            <ExportMenu
+              // Live form values, so the file matches the screen even
+              // before the debounced autosave lands. Parsed through the
+              // schema for its defaults; a mid-edit value that fails
+              // validation (a half-typed email) still exports as typed.
+              getData={() => {
+                const values = form.getValues() as unknown;
+                const parsed = resumeDataSchema.safeParse(values);
+                return parsed.success ? parsed.data : (values as ResumeData);
+              }}
+              printSettings={coercePrintSettings(initialPrintSettings)}
+              disabled={pending}
+            />
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
