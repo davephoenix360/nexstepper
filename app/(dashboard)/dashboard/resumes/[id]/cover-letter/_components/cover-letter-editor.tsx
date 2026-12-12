@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import Link from 'next/link';
 import { Loader2, Printer, Save, Sparkles, Wand2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -42,7 +43,8 @@ export function CoverLetterEditor({
   templateId,
   printVars,
   initialBody,
-  hasJobDescription
+  hasJobDescription,
+  aiLockedMessage
 }: {
   resumeId: string;
   basics: ResumeData['sections']['basics'];
@@ -50,6 +52,12 @@ export function CoverLetterEditor({
   printVars: PrintSettingsCssVars;
   initialBody: string;
   hasJobDescription: boolean;
+  /**
+   * Set when this Free user has used their AI letter allowance and this
+   * variant's letter is not one of them. The server enforces the same
+   * rule in `generateCoverLetterAction`; this only explains it upfront.
+   */
+  aiLockedMessage?: string | null;
 }) {
   const [body, setBody] = useState(initialBody);
   const [savedBody, setSavedBody] = useState(initialBody);
@@ -58,6 +66,8 @@ export function CoverLetterEditor({
   const [status, setStatus] = useState<string | null>(null);
   const [isGenerating, startGenerating] = useTransition();
   const [isSaving, startSaving] = useTransition();
+  const [lockedMessage, setLockedMessage] = useState<string | null>(aiLockedMessage ?? null);
+  const aiLocked = lockedMessage !== null;
 
   // Today's date in the user's locale. The server may render a
   // different locale or day than the browser; the date line opts out
@@ -83,6 +93,10 @@ export function CoverLetterEditor({
         currentBody: instructions ? body : ''
       });
       if (!result.ok) {
+        if (result.code === 'pro_required') {
+          setLockedMessage(result.error);
+          return;
+        }
         setError(result.error);
         return;
       }
@@ -118,11 +132,23 @@ export function CoverLetterEditor({
           </p>
         ) : null}
 
+        {aiLocked ? (
+          <div
+            className="space-y-2 rounded-md border border-primary/40 bg-primary/5 p-3 text-sm"
+            data-testid="cover-letter-upgrade"
+          >
+            <p>{lockedMessage}</p>
+            <Button asChild size="sm">
+              <Link href="/pricing">See Pro</Link>
+            </Button>
+          </div>
+        ) : null}
+
         <div className="flex flex-wrap gap-2">
           <Button
             type="button"
             onClick={() => generate('')}
-            disabled={busy || !hasJobDescription}
+            disabled={busy || !hasJobDescription || aiLocked}
             data-testid="cover-letter-generate"
           >
             {isGenerating ? (
@@ -157,7 +183,7 @@ export function CoverLetterEditor({
           </Button>
         </div>
 
-        {hasDraft && hasJobDescription ? (
+        {hasDraft && hasJobDescription && !aiLocked ? (
           <div className="space-y-2 rounded-md border border-border p-3">
             <p className="text-sm font-medium">Ask for a change</p>
             <div className="flex flex-wrap gap-2">

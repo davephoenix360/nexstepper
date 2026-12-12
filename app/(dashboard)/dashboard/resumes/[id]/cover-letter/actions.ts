@@ -4,7 +4,18 @@ import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 
 import { auth } from '@/lib/auth';
-import { getCoverLetter, getResume, upsertCoverLetter } from '@/lib/db/queries';
+import {
+  countAiCoverLetters,
+  getCoverLetter,
+  getResume,
+  getSubscriptionByUserId,
+  upsertCoverLetter
+} from '@/lib/db/queries';
+import {
+  canGenerateCoverLetter,
+  coverLetterUpgradeMessage
+} from '@/lib/billing/entitlements';
+import { isProEffective } from '@/lib/billing/types';
 import { hashJobDescription } from '@/lib/chat/first-session-analysis';
 import { generateCoverLetter } from '@/lib/cover-letter/generate';
 import {
@@ -24,13 +35,15 @@ import { PostHogEvents } from '@/lib/posthog/events';
  * session and the resume's ownership (`getResume(id, userId)` returns
  * null for someone else's resume) before touching anything.
  *
- * Not plan-gated: every user can generate letters today. Pro
- * packaging is a separate, later change.
+ * Plan gating (docs/plans/pro-packaging.md): saving a hand-written
+ * letter is free for everyone. AI generation is unlimited on Pro; Free
+ * gets `PLANS.free.aiCoverLetters` AI-written letters and may keep
+ * revising those. Checked here, server-side, before any AI call.
  */
 
 type ActionResult =
   | { ok: true; body: string; generatedAt: string | null; updatedAt: string }
-  | { ok: false; error: string };
+  | { ok: false; error: string; code?: 'pro_required' };
 
 export async function saveCoverLetterAction(input: unknown): Promise<ActionResult> {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -84,6 +97,20 @@ export async function generateCoverLetterAction(input: unknown): Promise<ActionR
   }
 
   const current = await getCoverLetter(resumeId, session.user.id);
+
+  const sub = await getSubscriptionByUserId(session.user.id);
+  const plan = sub && isProEffective(sub) ? 'pro' : 'free';
+  if (plan !== 'pro') {
+    const allowed = canGenerateCoverLetter({
+      plan,
+      aiLettersUsed: await countAiCoverLetters(session.user.id),
+      thisLetterGenerated: Boolean(current?.generatedAt)
+    });
+    if (!allowed) {
+      return { ok: false, error: coverLetterUpgradeMessage(plan), code: 'pro_required' };
+    }
+  }
+
   const wait = cooldownSecondsLeft(current?.generatedAt);
   if (wait > 0) {
     return { ok: false, error: `Give it ${wait} more second${wait === 1 ? '' : 's'} before generating again.` };

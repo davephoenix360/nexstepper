@@ -10,6 +10,8 @@ const mockGetCoverLetter = vi.fn();
 const mockUpsert = vi.fn();
 const mockGenerate = vi.fn();
 const mockTrack = vi.fn();
+const mockGetSub = vi.fn();
+const mockCountAi = vi.fn();
 
 vi.mock('@/lib/auth', () => ({
   auth: { api: { getSession: (...a: unknown[]) => mockGetSession(...a) } }
@@ -19,7 +21,9 @@ vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('@/lib/db/queries', () => ({
   getResume: (...a: unknown[]) => mockGetResume(...a),
   getCoverLetter: (...a: unknown[]) => mockGetCoverLetter(...a),
-  upsertCoverLetter: (...a: unknown[]) => mockUpsert(...a)
+  upsertCoverLetter: (...a: unknown[]) => mockUpsert(...a),
+  getSubscriptionByUserId: (...a: unknown[]) => mockGetSub(...a),
+  countAiCoverLetters: (...a: unknown[]) => mockCountAi(...a)
 }));
 vi.mock('@/lib/cover-letter/generate', () => ({
   generateCoverLetter: (...a: unknown[]) => mockGenerate(...a)
@@ -54,6 +58,62 @@ beforeEach(() => {
   mockGetCoverLetter.mockResolvedValue(null);
   mockUpsert.mockImplementation(async ({ body }: { body: string }) => row(body));
   mockGenerate.mockResolvedValue({ ok: true, body: 'Dear team,\n\nHi.', modelUsed: 'm' });
+  mockGetSub.mockResolvedValue({ plan: 'free', status: 'inactive' });
+  mockCountAi.mockResolvedValue(0);
+});
+
+describe('generateCoverLetterAction plan gating', () => {
+  const input = { resumeId: 'r1', instructions: '', currentBody: '' };
+
+  it('lets a Free user write their first AI letter', async () => {
+    const res = await generateCoverLetterAction(input);
+    expect(res.ok).toBe(true);
+  });
+
+  it('blocks a Free user over the allowance before calling the AI', async () => {
+    mockCountAi.mockResolvedValue(1);
+    const res = await generateCoverLetterAction(input);
+    expect(res).toMatchObject({ ok: false, code: 'pro_required' });
+    expect(mockGenerate).not.toHaveBeenCalled();
+  });
+
+  it('lets a Free user revise the letter they already generated', async () => {
+    mockCountAi.mockResolvedValue(1);
+    mockGetCoverLetter.mockResolvedValue({
+      body: 'Old',
+      generatedAt: new Date('2020-01-01T00:00:00Z')
+    });
+    const res = await generateCoverLetterAction(input);
+    expect(res.ok).toBe(true);
+  });
+
+  it('treats a user with no subscription row as Free', async () => {
+    mockGetSub.mockResolvedValue(null);
+    mockCountAi.mockResolvedValue(1);
+    const res = await generateCoverLetterAction(input);
+    expect(res).toMatchObject({ ok: false, code: 'pro_required' });
+  });
+
+  it('never limits an active Pro user', async () => {
+    mockGetSub.mockResolvedValue({ plan: 'pro', status: 'active' });
+    mockCountAi.mockResolvedValue(40);
+    const res = await generateCoverLetterAction(input);
+    expect(res.ok).toBe(true);
+    expect(mockCountAi).not.toHaveBeenCalled();
+  });
+
+  it('limits a past-due Pro user like Free', async () => {
+    mockGetSub.mockResolvedValue({ plan: 'pro', status: 'past_due' });
+    mockCountAi.mockResolvedValue(1);
+    const res = await generateCoverLetterAction(input);
+    expect(res).toMatchObject({ ok: false, code: 'pro_required' });
+  });
+
+  it('never gates saving a hand-written letter', async () => {
+    mockCountAi.mockResolvedValue(9);
+    const res = await saveCoverLetterAction({ resumeId: 'r1', body: 'My own words' });
+    expect(res.ok).toBe(true);
+  });
 });
 
 describe('saveCoverLetterAction', () => {

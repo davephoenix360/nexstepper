@@ -4,7 +4,18 @@ import { notFound, redirect } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { getCoverLetter, getResume, getUser } from '@/lib/db/queries';
+import {
+  countAiCoverLetters,
+  getCoverLetter,
+  getResume,
+  getSubscription,
+  getUser
+} from '@/lib/db/queries';
+import {
+  canGenerateCoverLetter,
+  coverLetterUpgradeMessage
+} from '@/lib/billing/entitlements';
+import { isProEffective } from '@/lib/billing/types';
 import { hashJobDescription } from '@/lib/chat/first-session-analysis';
 import {
   coercePrintSettings,
@@ -59,6 +70,17 @@ export default async function CoverLetterPage({
   const letter = await getCoverLetter(resume.id, user.id);
   const jdText = data.jobContext?.description?.trim() ?? '';
 
+  // Pro packaging: explain the Free allowance before the click. The
+  // generate action re-checks this server-side.
+  const plan = isProEffective(await getSubscription()) ? 'pro' : 'free';
+  const aiAllowed =
+    plan === 'pro' ||
+    canGenerateCoverLetter({
+      plan,
+      aiLettersUsed: await countAiCoverLetters(user.id),
+      thisLetterGenerated: Boolean(letter?.generatedAt)
+    });
+
   // The letter was generated against a JD that has since changed.
   const writtenForOldJd = Boolean(
     letter?.jdHash && jdText && letter.jdHash !== hashJobDescription(jdText)
@@ -98,6 +120,7 @@ export default async function CoverLetterPage({
         printVars={printVars}
         initialBody={letter?.body ?? ''}
         hasJobDescription={jdText.length > 0}
+        aiLockedMessage={aiAllowed ? null : coverLetterUpgradeMessage(plan)}
       />
     </section>
   );
