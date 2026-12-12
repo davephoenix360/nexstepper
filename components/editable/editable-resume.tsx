@@ -366,7 +366,13 @@ export function EditableResume({
         {/* Top action row — chrome that's not part of the resume.
             Hidden in print via .no-print. */}
         <div className="no-print flex flex-wrap items-center justify-end gap-3">
-          <div className="flex items-center gap-2">
+          {/* `flex-wrap` here too: this row holds ~10 controls, and without
+              wrapping a narrow editor column (sidebar + right rail open)
+              pushed the row past its left edge, under the sidebar. */}
+          <div
+            className="flex min-w-0 flex-wrap items-center justify-end gap-2"
+            data-testid="editor-toolbar"
+          >
             <TemplateGalleryButton
               disabled={pending}
               // The gallery button needs the parent-owned save trigger
