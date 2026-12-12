@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true }
 };
 
-const LAST_UPDATED = '2026-11-24';
+const LAST_UPDATED = '2026-12-12';
 
 const toc = [
   { id: 'summary', label: 'Summary' },
@@ -127,7 +127,7 @@ export default function PrivacyPage() {
         <li>Operate the service (render your editor, score your resume, generate AI suggestions).</li>
         <li>Process your subscription if you upgrade to Pro (handled by Stripe; we never see your card number).</li>
         <li>Detect abuse, protect against security incidents, and enforce our Terms.</li>
-        <li>Send transactional email (password reset, billing receipts) — never marketing email without your explicit opt-in.</li>
+        <li>Send transactional email (password reset, billing receipts), plus a welcome email and at most two getting-started reminders in your first few days, each with a one-click unsubscribe link — never marketing email without your explicit opt-in.</li>
         <li>Improve the product: aggregated, de-identified usage patterns. We do not use your resume content for AI training.</li>
       </ul>
 
@@ -182,7 +182,7 @@ export default function PrivacyPage() {
           </ul>
         </li>
         <li><strong>Stripe</strong> — payment processing. Receives your email and billing details; never receives your resume content.</li>
-        <li><strong>Resend</strong> — transactional email (password reset, receipts).</li>
+        <li><strong>Resend</strong> — transactional and getting-started email (password reset, receipts, welcome and setup reminders). Receives your name and email address.</li>
         <li>
           <strong>PostHog</strong> — product analytics, AI observability, and
           (potentially) session replay. Three capabilities, same vendor:
@@ -416,6 +416,7 @@ export default function PrivacyPage() {
         <li><strong>2026-09-25</strong> — expanded §4 PostHog entry into three sub-capabilities (product analytics, AI observability, session replay) and clarified that AI observability runs in privacy mode so prompts and responses are never sent to PostHog.</li>
         <li><strong>2026-11-02</strong> — added Vercel Web Analytics (page views and visitors) to §1 and §4. It sets no cookie and stores no identifier on your device — the visitor hash is derived from the request and discarded after 24 hours — and it loads only if you allow analytics, the same as PostHog. §1 now names both analytics providers.</li>
         <li><strong>2026-11-24</strong> — clarified §4 that Free users&apos; first 20 chat messages each day use the Pro model chain and later messages use the $0 model chain. No new recipient, data category, or purpose.</li>
+        <li><strong>2026-12-12</strong> — new accounts receive a welcome email and up to two getting-started reminders (skipped once you have done the step they remind you about). Every one has a one-click unsubscribe link that works without signing in. Resend already sent our email; no new recipient.</li>
       </ul>
 
       <h2 id="contact">13. Contact</h2>
