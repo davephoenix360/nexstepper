@@ -124,6 +124,14 @@ export async function exportUserData(): Promise<ExportUserResult> {
       computedInMs: s.computedInMs,
       createdAt: s.createdAt.toISOString()
     })),
+    coverLetters: raw.coverLetters.map((c) => ({
+      id: c.id,
+      resumeId: c.resumeId,
+      body: c.body,
+      generatedAt: c.generatedAt?.toISOString() ?? null,
+      createdAt: c.createdAt.toISOString(),
+      updatedAt: c.updatedAt.toISOString()
+    })),
     chatSessions: raw.chatSessions.map((s) => ({
       id: s.id,
       title: s.title,

@@ -36,6 +36,7 @@ export const PostHogEvents = {
   SCORE_COMPUTED: 'score_computed',
   CHAT_MESSAGE_SENT: 'chat_message_sent',
   JD_PARSED: 'jd_parsed',
+  COVER_LETTER_GENERATED: 'cover_letter_generated',
   APPLICATION_CREATED: 'application_created',
   APPLICATION_PARSE_FAILED: 'application_parse_failed',
 
@@ -117,6 +118,12 @@ export type EventPropsByName = {
     resumeId: string;
     overallScore: number;
     computedInMs: number;
+  };
+  [PostHogEvents.COVER_LETTER_GENERATED]: {
+    resumeId: string;
+    /** 'fresh' = a new draft; 'revise' = a note applied to the current draft. */
+    mode: 'fresh' | 'revise';
+    modelUsed: string;
   };
   [PostHogEvents.CHAT_MESSAGE_SENT]: {
     sessionId: string;
