@@ -37,8 +37,32 @@ const MIN_RESUME_CHARS = 150;
 const MAX_RESUME_CHARS = 40_000;
 const MAX_JD_CHARS = 16_000;
 const TIMEOUT_MS = 45_000;
-/** ~500 words of letter is ~700 tokens; leave room for a long one. */
-const MAX_OUTPUT_TOKENS = 1_500;
+/**
+ * ~400 words of letter is ~550 tokens, but some fallback models are
+ * reasoning models whose hidden thinking counts against this cap. At
+ * 1,500 a reasoning model ran out mid-sentence (founder report,
+ * 2026-12-12: a 304-character "letter").
+ */
+const MAX_OUTPUT_TOKENS = 4_000;
+/** A real letter body is 250–400 words; anything far below is not one. */
+export const MIN_LETTER_WORDS = 120;
+/** A revision note may legitimately ask for a very short letter. */
+export const MIN_REVISED_LETTER_WORDS = 40;
+
+/**
+ * Reject output that is not a whole letter, so the fallback chain tries
+ * the next model instead of saving a fragment.
+ */
+export function rejectIncompleteLetter(
+  { text, finishReason }: { text: string; finishReason: string },
+  minWords: number = MIN_LETTER_WORDS
+): string | null {
+  if (finishReason === 'length') return 'hit the output token cap';
+  const body = cleanCoverLetterOutput(text) ?? '';
+  const words = body.split(/\s+/).filter(Boolean).length;
+  if (words < minWords) return `only ${words} words`;
+  return null;
+}
 
 export async function generateCoverLetter({
   resume,
@@ -97,7 +121,12 @@ export async function generateCoverLetter({
       // A little variety so "Regenerate" gives a different draft.
       temperature: 0.6,
       abortSignal: AbortSignal.timeout(TIMEOUT_MS),
-      maxOutputTokens: MAX_OUTPUT_TOKENS
+      maxOutputTokens: MAX_OUTPUT_TOKENS,
+      validate: (output) =>
+        rejectIncompleteLetter(
+          output,
+          instructions?.trim() ? MIN_REVISED_LETTER_WORDS : MIN_LETTER_WORDS
+        )
     });
 
     const body = cleanCoverLetterOutput(result.text);
