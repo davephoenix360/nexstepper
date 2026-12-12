@@ -31,6 +31,7 @@ import {
   BorderStyle,
   Document,
   LevelFormat,
+  LineRuleType,
   Paragraph,
   TabStopType,
   TextRun,
@@ -45,7 +46,7 @@ import {
 } from '@/lib/print-settings';
 
 import { buildResumeDocument, type ExportBlock, type ExportRun } from './resume-document';
-import { exportStyleFor, type ExportStyle } from './template-styles';
+import { DOC_SIZES, exportStyleFor, type ExportStyle } from './template-styles';
 
 const TWIPS_PER_INCH = 1440;
 const BULLET_REF = 'resume-bullets';
@@ -56,14 +57,33 @@ const PAPER: Record<PrintSettings['paperSize'], { w: number; h: number }> = {
   a4: { w: 8.27, h: 11.69 }
 };
 
-/** Half-points, as Word measures font size. */
-const SIZE = {
-  entry: 22, // 11pt
-  body: 21, // 10.5pt
-  small: 19 // 9.5pt
-} as const;
+/**
+ * The page geometry, from the candidate's print settings — the same
+ * numbers the browser uses through the `--resume-*` CSS variables, so
+ * the Word file and the PDF set the same type on the same spacing.
+ *
+ * Units: Word measures font size in half-points and spacing in twips
+ * (1/20 pt). The CSS spacing variables are in rem (1rem = 16px = 12pt).
+ */
+type Geometry = {
+  /** Half-points for a size given in em of the body size. */
+  em: (ratio: number) => number;
+  /** Twips for a spacing given in rem. */
+  rem: (r: number) => number;
+  settings: PrintSettings;
+  /** Minimum line height for body text, twips. */
+  line: number;
+};
 
-const halfPoints = (pt: number) => Math.round(pt * 2);
+function geometry(settings: PrintSettings): Geometry {
+  return {
+    em: (ratio) => Math.round(settings.fontSize * ratio * 2),
+    rem: (r) => Math.round(r * 12 * 20),
+    settings,
+    line: Math.round(settings.fontSize * settings.lineHeight * 20)
+  };
+}
+
 
 function textRuns(runs: ExportRun[], base: IRunOptions = {}): ParagraphChild[] {
   return runs.map(
@@ -86,11 +106,15 @@ const ALIGN = {
 
 function blockToParagraph(
   block: ExportBlock,
+  prev: ExportBlock | undefined,
   style: ExportStyle,
+  g: Geometry,
   rightTab: number,
   /** True for the last block of the header, which carries the header rule. */
   closesHeader: boolean
 ): Paragraph {
+  const s = g.settings;
+  const line = { line: g.line, lineRule: LineRuleType.AT_LEAST };
   const headerBorder =
     closesHeader && style.headerRule
       ? {
@@ -102,28 +126,29 @@ function blockToParagraph(
           }
         }
       : undefined;
-  const headerAfter = closesHeader ? 160 : undefined;
+  const headerAfter = closesHeader ? g.rem(s.headerGap) : 0;
+  const afterHeading = prev?.kind === 'heading';
 
   switch (block.kind) {
     case 'name':
       return new Paragraph({
         alignment: ALIGN[style.headerAlign],
-        spacing: { after: headerAfter ?? 40 },
+        spacing: { after: headerAfter || 40 },
         border: headerBorder,
         children: textRuns(block.runs, {
           bold: style.name.bold || undefined,
           allCaps: style.name.allCaps || undefined,
           smallCaps: style.name.smallCaps || undefined,
-          size: halfPoints(style.name.sizePt)
+          size: g.em(style.name.sizeEm)
         })
       });
     case 'headline':
       return new Paragraph({
         alignment: ALIGN[style.headerAlign],
-        spacing: { after: headerAfter ?? 40 },
+        spacing: { ...line, after: headerAfter || 40 },
         border: headerBorder,
         children: textRuns(block.runs, {
-          size: 24,
+          size: g.em(DOC_SIZES.headline),
           allCaps: style.headline.allCaps || undefined,
           italics: style.headline.italic || undefined
         })
@@ -131,14 +156,22 @@ function blockToParagraph(
     case 'contact':
       return new Paragraph({
         alignment: ALIGN[style.headerAlign],
-        spacing: { after: headerAfter ?? 20 },
+        spacing: { ...line, after: headerAfter || 0 },
         border: headerBorder,
-        children: textRuns(block.runs, { size: SIZE.small, color: style.contactColor })
+        children: textRuns(block.runs, { size: g.em(DOC_SIZES.small), color: style.contactColor })
       });
     case 'heading': {
       const h = style.heading;
       return new Paragraph({
-        spacing: { before: 200, after: 80 },
+        // The first section sits on the header gap; the rest on the
+        // section spacing — the same rhythm as the browser's space-y.
+        spacing: {
+          ...line,
+          before: prev && prev.kind !== 'name' && prev.kind !== 'headline' && prev.kind !== 'contact'
+            ? g.rem(s.sectionSpacing)
+            : 0,
+          after: g.rem(s.headingGap)
+        },
         keepNext: true,
         border: h.rule
           ? {
@@ -157,7 +190,7 @@ function blockToParagraph(
             allCaps: h.allCaps || undefined,
             smallCaps: h.smallCaps || undefined,
             color: h.color,
-            size: halfPoints(h.sizePt)
+            size: g.em(h.sizeEm)
           })
         ]
       });
@@ -166,32 +199,46 @@ function blockToParagraph(
     case 'subentry': {
       const base: IRunOptions =
         block.kind === 'entry'
-          ? { bold: true, size: SIZE.entry }
-          : { italics: true, size: SIZE.body };
+          ? { bold: true, size: g.em(DOC_SIZES.entry) }
+          : { italics: true, size: g.em(1) };
       const children = textRuns(block.runs, base);
       if (block.meta) {
-        children.push(new TextRun({ text: `\t${block.meta}`, size: SIZE.body }));
+        children.push(new TextRun({ text: `\t${block.meta}`, size: g.em(1) }));
       }
+      const before = afterHeading
+        ? 0
+        : block.kind === 'entry'
+          ? g.rem(s.itemSpacing)
+          : g.rem(s.entryGap);
       return new Paragraph({
         keepNext: true,
-        spacing: { before: block.kind === 'entry' ? 100 : 40 },
+        spacing: { ...line, before },
         tabStops: [{ type: TabStopType.RIGHT, position: rightTab }],
         children
       });
     }
     case 'paragraph':
       return new Paragraph({
-        spacing: { after: 40 },
+        spacing: {
+          ...line,
+          before:
+            block.row && prev?.kind === 'paragraph' && prev.row
+              ? g.rem(s.itemSpacing * 0.5)
+              : 0
+        },
         children: textRuns(block.runs, {
-          size: SIZE.body,
+          size: g.em(1),
           italics: block.italic || undefined
         })
       });
     case 'bullet':
       return new Paragraph({
         numbering: { reference: BULLET_REF, level: 0 },
-        spacing: { after: 20 },
-        children: textRuns(block.runs, { size: SIZE.body })
+        spacing: {
+          ...line,
+          before: prev?.kind === 'bullet' ? g.rem(s.bulletGap) : g.rem(s.entryGap)
+        },
+        children: textRuns(block.runs, { size: g.em(1) })
       });
   }
 }
@@ -207,6 +254,8 @@ export function buildResumeDocx(
   const rightTab = pageWidth - margin * 2;
 
   const style = exportStyleFor(data.template);
+  const g = geometry(settings);
+  const indent = g.rem(settings.indent);
   const blocks = buildResumeDocument(data);
   const firstHeading = blocks.findIndex((b) => b.kind === 'heading');
   const headerEnd = (firstHeading < 0 ? blocks.length : firstHeading) - 1;
@@ -217,7 +266,7 @@ export function buildResumeDocx(
     title: title ? `${title} — Resume` : 'Resume',
     styles: {
       default: {
-        document: { run: { font: style.font, size: SIZE.body } }
+        document: { run: { font: style.font, size: g.em(1) } }
       }
     },
     numbering: {
@@ -230,7 +279,9 @@ export function buildResumeDocx(
               format: LevelFormat.BULLET,
               text: '•',
               alignment: AlignmentType.LEFT,
-              style: { paragraph: { indent: { left: 360, hanging: 240 } } }
+              // The bullet hangs in the indent, like the browser's
+              // list-outside marker inside pl-[--resume-indent].
+              style: { paragraph: { indent: { left: indent, hanging: Math.min(indent, 220) } } }
             }
           ]
         }
@@ -247,7 +298,9 @@ export function buildResumeDocx(
             margin: { top: margin, bottom: margin, left: margin, right: margin }
           }
         },
-        children: blocks.map((b, i) => blockToParagraph(b, style, rightTab, i === headerEnd))
+        children: blocks.map((b, i) =>
+          blockToParagraph(b, blocks[i - 1], style, g, rightTab, i === headerEnd)
+        )
       }
     ]
   });

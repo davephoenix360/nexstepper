@@ -135,7 +135,7 @@ export function BulletList({
             <li
               key={field.id}
               data-testid={`bullet-${path.replace(/\./g, '-')}-${i}`}
-              className="group"
+              className="group relative"
             >
               {issues.length > 0 ? (
                 <BulletAttention path={leafPath} issues={issues} />
@@ -150,8 +150,9 @@ export function BulletList({
                 onClick={() => remove(i)}
                 aria-label={`Remove bullet ${i + 1}`}
                 // no-print: the bullet itself still serializes, but the
-                // ✕ button is editor-only.
-                className="no-print ml-2 inline-flex size-5 items-center justify-center rounded text-zinc-400 opacity-40 transition-opacity hover:bg-zinc-200 hover:text-zinc-700 group-hover:opacity-100 hover:opacity-100 focus:opacity-100 focus:outline-none focus:ring-1 focus:ring-zinc-400"
+                // ✕ button is editor-only. It sits in the page's right
+                // margin so it never wraps the line onto a new row.
+                className="no-print absolute -right-7 top-0 inline-flex size-5 items-center justify-center rounded text-zinc-400 opacity-40 transition-opacity hover:bg-zinc-200 hover:text-zinc-700 group-hover:opacity-100 hover:opacity-100 focus:opacity-100 focus:outline-none focus:ring-1 focus:ring-zinc-400"
               >
                 <X className="size-3" />
               </button>

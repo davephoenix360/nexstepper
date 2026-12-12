@@ -70,6 +70,12 @@ interface BaseProps {
 }
 
 interface EditableTextProps extends BaseProps {
+  /**
+   * How the stored value reads while NOT being edited (e.g. ISO dates
+   * shown as "May 2022"). Editing always shows the raw stored value, so
+   * nothing is lost on save. Only for fields with `formatting={false}`.
+   */
+  display?: (value: string) => string;
   /** Tag for the idle render. Default `'span'`. */
   as?: Tag;
 }
@@ -125,7 +131,8 @@ export function EditableText({
   editingClassName,
   placeholder = 'Click to add',
   as: Tag = 'span',
-  formatting = true
+  formatting = true,
+  display
 }: EditableTextProps) {
   const { field, error, value, hasValue } = useBoundValue(path);
   const { spansFor, setSpans } = useFormatting();
@@ -260,6 +267,8 @@ export function EditableText({
       ) : (
         formatting ? (
           <RichText value={value} spans={spansFor(path)} />
+        ) : display ? (
+          display(value)
         ) : (
           value
         )
