@@ -26,9 +26,9 @@ import { z } from 'zod';
  *   - `session` rows — transient; meaningless after revocation.
  *
  * Schema version is bumped when the SHAPE changes (not when content
- * changes). v1 is the initial shape.
+ * changes). 1.0.0 is the initial shape; 1.1.0 adds `coverLetters`.
  */
-export const EXPORT_SCHEMA_VERSION = '1.0.0';
+export const EXPORT_SCHEMA_VERSION = '1.1.0';
 
 /**
  * Stripped user profile — never includes `password` (Better Auth hashes
@@ -125,6 +125,22 @@ export const exportScoreSnapshotSchema = z.object({
 });
 
 /**
+ * Cover letter — one per tailored variant (added in bundle 1.1.0).
+ * `body` is the plain-text letter exactly as stored; the letterhead is
+ * rendered from the resume's basics, which are already in `resumes`.
+ */
+export const exportCoverLetterSchema = z.object({
+  id: z.string(),
+  resumeId: z.string(),
+  body: z.string(),
+  /** The structured letter (letterhead, recipient, closing…), or null. */
+  content: z.unknown(),
+  generatedAt: z.string().nullable(),
+  createdAt: z.string(),
+  updatedAt: z.string()
+});
+
+/**
  * Chat message — `toolCalls` + `toolResult` are JSONB; we preserve them
  * as the user-visible record of their conversation with the AI.
  */
@@ -215,6 +231,7 @@ export const exportBundleSchema = z.object({
   resumes: z.array(exportResumeSchema),
   applications: z.array(exportApplicationSchema),
   scoreSnapshots: z.array(exportScoreSnapshotSchema),
+  coverLetters: z.array(exportCoverLetterSchema),
   chatSessions: z.array(exportChatSessionSchema),
   chatUsage: z.array(exportChatUsageSchema),
   feedback: z.array(exportFeedbackSchema),
