@@ -16,6 +16,8 @@
  * numbering definition, not a typed "•") so the candidate can keep
  * editing the list in Word.
  *
+ * The look follows the resume's template (`template-styles.ts`): font,
+ * header alignment, name and heading case, rules and accent colour.
  * Paper size and margin follow the resume's print settings, so the Word
  * file and the PDF are the same page.
  *
@@ -43,9 +45,9 @@ import {
 } from '@/lib/print-settings';
 
 import { buildResumeDocument, type ExportBlock, type ExportRun } from './resume-document';
+import { exportStyleFor, type ExportStyle } from './template-styles';
 
 const TWIPS_PER_INCH = 1440;
-const FONT = 'Calibri';
 const BULLET_REF = 'resume-bullets';
 
 /** Paper sizes in inches, matching the print stylesheet. */
@@ -56,13 +58,12 @@ const PAPER: Record<PrintSettings['paperSize'], { w: number; h: number }> = {
 
 /** Half-points, as Word measures font size. */
 const SIZE = {
-  name: 40, // 20pt
-  headline: 24, // 12pt
-  heading: 24, // 12pt
   entry: 22, // 11pt
   body: 21, // 10.5pt
   small: 19 // 9.5pt
 } as const;
+
+const halfPoints = (pt: number) => Math.round(pt * 2);
 
 function textRuns(runs: ExportRun[], base: IRunOptions = {}): ParagraphChild[] {
   return runs.map(
@@ -77,37 +78,90 @@ function textRuns(runs: ExportRun[], base: IRunOptions = {}): ParagraphChild[] {
   );
 }
 
-function blockToParagraph(block: ExportBlock, rightTab: number): Paragraph {
+const ALIGN = {
+  left: AlignmentType.LEFT,
+  center: AlignmentType.CENTER,
+  right: AlignmentType.RIGHT
+} as const;
+
+function blockToParagraph(
+  block: ExportBlock,
+  style: ExportStyle,
+  rightTab: number,
+  /** True for the last block of the header, which carries the header rule. */
+  closesHeader: boolean
+): Paragraph {
+  const headerBorder =
+    closesHeader && style.headerRule
+      ? {
+          bottom: {
+            style: BorderStyle.SINGLE,
+            size: style.headerRule.sizeEighths,
+            color: style.headerRule.color,
+            space: 6
+          }
+        }
+      : undefined;
+  const headerAfter = closesHeader ? 160 : undefined;
+
   switch (block.kind) {
     case 'name':
       return new Paragraph({
-        alignment: AlignmentType.CENTER,
-        spacing: { after: 40 },
-        children: textRuns(block.runs, { bold: true, size: SIZE.name })
+        alignment: ALIGN[style.headerAlign],
+        spacing: { after: headerAfter ?? 40 },
+        border: headerBorder,
+        children: textRuns(block.runs, {
+          bold: style.name.bold || undefined,
+          allCaps: style.name.allCaps || undefined,
+          smallCaps: style.name.smallCaps || undefined,
+          size: halfPoints(style.name.sizePt)
+        })
       });
     case 'headline':
       return new Paragraph({
-        alignment: AlignmentType.CENTER,
-        spacing: { after: 40 },
-        children: textRuns(block.runs, { size: SIZE.headline })
+        alignment: ALIGN[style.headerAlign],
+        spacing: { after: headerAfter ?? 40 },
+        border: headerBorder,
+        children: textRuns(block.runs, {
+          size: 24,
+          allCaps: style.headline.allCaps || undefined,
+          italics: style.headline.italic || undefined
+        })
       });
     case 'contact':
       return new Paragraph({
-        alignment: AlignmentType.CENTER,
-        spacing: { after: 20 },
-        children: textRuns(block.runs, { size: SIZE.small })
+        alignment: ALIGN[style.headerAlign],
+        spacing: { after: headerAfter ?? 20 },
+        border: headerBorder,
+        children: textRuns(block.runs, { size: SIZE.small, color: style.contactColor })
       });
-    case 'heading':
+    case 'heading': {
+      const h = style.heading;
       return new Paragraph({
         spacing: { before: 200, after: 80 },
         keepNext: true,
-        border: {
-          bottom: { style: BorderStyle.SINGLE, size: 6, color: '999999', space: 1 }
-        },
+        border: h.rule
+          ? {
+              bottom: {
+                style: BorderStyle.SINGLE,
+                size: h.rule.sizeEighths,
+                color: h.rule.color,
+                space: 1
+              }
+            }
+          : undefined,
         children: [
-          new TextRun({ text: block.text.toUpperCase(), bold: true, size: SIZE.heading })
+          new TextRun({
+            text: block.text,
+            bold: h.bold || undefined,
+            allCaps: h.allCaps || undefined,
+            smallCaps: h.smallCaps || undefined,
+            color: h.color,
+            size: halfPoints(h.sizePt)
+          })
         ]
       });
+    }
     case 'entry':
     case 'subentry': {
       const base: IRunOptions =
@@ -152,7 +206,10 @@ export function buildResumeDocx(
   const pageWidth = Math.round(paper.w * TWIPS_PER_INCH);
   const rightTab = pageWidth - margin * 2;
 
+  const style = exportStyleFor(data.template);
   const blocks = buildResumeDocument(data);
+  const firstHeading = blocks.findIndex((b) => b.kind === 'heading');
+  const headerEnd = (firstHeading < 0 ? blocks.length : firstHeading) - 1;
   const title = data.sections.basics.name.trim() || data.name;
 
   return new Document({
@@ -160,7 +217,7 @@ export function buildResumeDocx(
     title: title ? `${title} — Resume` : 'Resume',
     styles: {
       default: {
-        document: { run: { font: FONT, size: SIZE.body } }
+        document: { run: { font: style.font, size: SIZE.body } }
       }
     },
     numbering: {
@@ -190,7 +247,7 @@ export function buildResumeDocx(
             margin: { top: margin, bottom: margin, left: margin, right: margin }
           }
         },
-        children: blocks.map((b) => blockToParagraph(b, rightTab))
+        children: blocks.map((b, i) => blockToParagraph(b, style, rightTab, i === headerEnd))
       }
     ]
   });

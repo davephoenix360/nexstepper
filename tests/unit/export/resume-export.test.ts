@@ -152,7 +152,9 @@ describe('buildResumeDocx', () => {
     const xml = readZipEntry(Buffer.from(buf), 'word/document.xml');
     expect(xml).not.toBeNull();
     expect(xml).toContain('Richard Hendriks');
-    expect(xml).toContain('EXPERIENCE');
+    // Headings are stored as typed and set in capitals by Word (<w:caps/>),
+    // so copy-paste out of the file keeps the real text.
+    expect(xml).toMatch(/<w:caps\/>.*Experience/s);
     expect(xml).toContain('Pied Piper');
     expect(xml).toContain('<w:numPr>');
     // Letter paper at the default margin.
