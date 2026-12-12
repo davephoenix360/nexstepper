@@ -6,6 +6,7 @@ import {
   chatMessages,
   chatSessions,
   chatUsage,
+  coverLetters,
   feedback,
   resumes,
   resumeAnalyses,
@@ -19,6 +20,7 @@ import {
   type ChatMessage,
   type ChatSession,
   type ChatUsage,
+  type CoverLetter,
   type Feedback,
   type NewChatMessage,
   type NewChatSession,
@@ -2106,6 +2108,7 @@ export type UserExportBundle = {
   resumes: Array<Resume & { revisions: ResumeRevision[] }>;
   applications: Application[];
   scoreSnapshots: ScoreSnapshot[];
+  coverLetters: CoverLetter[];
   chatSessions: Array<ChatSession & { messages: ChatMessage[] }>;
   chatUsage: ChatUsage[];
   /**
@@ -2206,6 +2209,14 @@ export async function getUserExportBundle(userId: string): Promise<UserExportBun
           .where(inArray(scoreSnapshots.resumeId, resumeRows.map((r) => r.id)))
           .orderBy(scoreSnapshots.createdAt);
 
+  // 5b. Cover letters — the user wrote (or approved) these, so they
+  // belong in the export like the resumes they accompany.
+  const coverLetterRows = await db
+    .select()
+    .from(coverLetters)
+    .where(eq(coverLetters.userId, userId))
+    .orderBy(coverLetters.createdAt);
+
   // 6. Chat sessions + their messages
   const chatSessionRows = await db
     .select()
@@ -2255,9 +2266,80 @@ export async function getUserExportBundle(userId: string): Promise<UserExportBun
     resumes: resumesWithRevisions,
     applications: applicationRows,
     scoreSnapshots: scoreRows,
+    coverLetters: coverLetterRows,
     chatSessions: sessionsWithMessages,
     chatUsage: usageRows,
     feedback: feedbackRows,
     shares: shareEntries
   };
+}
+// --- Cover letters (Dec 2026; plan: docs/plans/cover-letters.md) ---
+
+/**
+ * The cover letter for one resume, or null. Scoped by `userId` so a
+ * guessed resume id never returns another user's letter.
+ */
+export async function getCoverLetter(
+  resumeId: string,
+  userId: string
+): Promise<CoverLetter | null> {
+  const rows = await db
+    .select()
+    .from(coverLetters)
+    .where(
+      and(eq(coverLetters.resumeId, resumeId), eq(coverLetters.userId, userId))
+    )
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+/**
+ * Insert or replace the letter for a resume. The caller must already
+ * have checked that `userId` owns `resumeId` (the actions do, through
+ * `getResume`); the upsert's WHERE clause keeps a conflicting row that
+ * belongs to someone else untouched regardless.
+ *
+ * `generated` is set by the AI path: it records the JD the letter was
+ * written against and stamps `generatedAt`. A plain save leaves both
+ * as they were, so a hand edit does not reset the cooldown or the
+ * "written for an earlier JD" notice.
+ */
+export async function upsertCoverLetter({
+  resumeId,
+  userId,
+  body,
+  generated
+}: {
+  resumeId: string;
+  userId: string;
+  body: string;
+  generated?: { jdHash: string };
+}): Promise<CoverLetter | null> {
+  const now = new Date();
+  const set: Partial<typeof coverLetters.$inferInsert> = {
+    body,
+    updatedAt: now
+  };
+  if (generated) {
+    set.jdHash = generated.jdHash;
+    set.generatedAt = now;
+  }
+
+  const rows = await db
+    .insert(coverLetters)
+    .values({
+      id: crypto.randomUUID(),
+      resumeId,
+      userId,
+      body,
+      jdHash: generated?.jdHash ?? null,
+      generatedAt: generated ? now : null
+    })
+    .onConflictDoUpdate({
+      target: coverLetters.resumeId,
+      set,
+      setWhere: eq(coverLetters.userId, userId)
+    })
+    .returning();
+  return rows[0] ?? null;
 }

@@ -41,6 +41,7 @@ const baseBundle = {
   resumes: [],
   applications: [],
   scoreSnapshots: [],
+  coverLetters: [],
   chatSessions: [],
   chatUsage: [{ date: '2026-09-24', tokensUsed: 1234, turnsUsed: 5 }],
   feedback: [

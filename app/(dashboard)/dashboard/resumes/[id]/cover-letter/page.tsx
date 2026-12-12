@@ -1,0 +1,104 @@
+import Link from 'next/link';
+import type { Metadata } from 'next';
+import { notFound, redirect } from 'next/navigation';
+import { ArrowLeft } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import { getCoverLetter, getResume, getUser } from '@/lib/db/queries';
+import { hashJobDescription } from '@/lib/chat/first-session-analysis';
+import {
+  coercePrintSettings,
+  printSettingsToCssVars
+} from '@/lib/print-settings';
+
+import { CoverLetterEditor } from './_components/cover-letter-editor';
+
+/**
+ * Cover letter for one tailored variant — RSC.
+ *
+ * Plan: docs/plans/cover-letters.md
+ *
+ * Variants only: a cover letter answers one job, and only a variant
+ * has a job description. A master redirects back to its editor.
+ *
+ * `printable-root` opts the page into print isolation, so Print
+ * outputs only the letter, at the variant's own page settings.
+ */
+
+type RouteParams = { id: string };
+
+export async function generateMetadata({
+  params
+}: {
+  params: Promise<RouteParams>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const user = await getUser();
+  if (!user) return { title: 'Cover letter' };
+  const result = await getResume(id, user.id);
+  if (!result) return { title: 'Cover letter' };
+  return { title: `${result.resume.name} — Cover letter` };
+}
+
+export default async function CoverLetterPage({
+  params
+}: {
+  params: Promise<RouteParams>;
+}) {
+  const { id } = await params;
+
+  const user = await getUser();
+  if (!user) redirect('/sign-in');
+
+  const result = await getResume(id, user.id);
+  if (!result) notFound();
+
+  const { resume, data } = result;
+  if (resume.isMaster) redirect(`/dashboard/resumes/${id}`);
+
+  const letter = await getCoverLetter(resume.id, user.id);
+  const jdText = data.jobContext?.description?.trim() ?? '';
+
+  // The letter was generated against a JD that has since changed.
+  const writtenForOldJd = Boolean(
+    letter?.jdHash && jdText && letter.jdHash !== hashJobDescription(jdText)
+  );
+
+  const printVars = printSettingsToCssVars(coercePrintSettings(resume.printSettings));
+  const job = data.jobContext;
+  const target = [job?.title, job?.company].filter(Boolean).join(' at ');
+
+  return (
+    <section className="printable-root flex-1 p-4 lg:p-8 space-y-6 max-w-7xl mx-auto">
+      <header className="no-print space-y-1">
+        <Button asChild variant="link" size="sm" className="px-0 h-auto text-muted-foreground">
+          <Link href={`/dashboard/resumes/${id}`}>
+            <ArrowLeft className="mr-1 h-4 w-4" />
+            Back to resume
+          </Link>
+        </Button>
+        <h1 className="text-lg lg:text-2xl font-medium">Cover letter</h1>
+        <p className="text-sm text-muted-foreground">
+          {target
+            ? `For ${target}, written from "${resume.name}".`
+            : `Written from "${resume.name}" and its job description.`}
+        </p>
+        {writtenForOldJd ? (
+          <p className="text-sm text-amber-700 dark:text-amber-300">
+            This letter was written for an earlier version of the job
+            description. Regenerate it to match the current one.
+          </p>
+        ) : null}
+      </header>
+
+      <CoverLetterEditor
+        resumeId={resume.id}
+        basics={data.sections.basics}
+        templateId={data.template}
+        printVars={printVars}
+        initialBody={letter?.body ?? ''}
+        hasJobDescription={jdText.length > 0}
+      />
+    </section>
+  );
+}

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, FileText } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -226,6 +226,19 @@ export default async function ResumeEditorPage({
           <CreateVariantButton masterId={resume.id} />
         ) : null}
         <div className="flex items-center gap-2">
+          {/* Cover letters are per variant: one letter answers one job.
+              Plan: docs/plans/cover-letters.md */}
+          {!resume.isMaster ? (
+            <Button asChild variant="outline" size="sm">
+              <Link
+                href={`/dashboard/resumes/${resume.id}/cover-letter`}
+                data-testid="cover-letter-link"
+              >
+                <FileText className="mr-1 h-4 w-4" />
+                Cover letter
+              </Link>
+            </Button>
+          ) : null}
           <PrintSettingsButton resumeId={resume.id} initialSettings={printSettings} />
           <ShareButton resumeId={resume.id} initialStatus={shareStatusView} />
           <PrintButton resumeId={resume.id} />

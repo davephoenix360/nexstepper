@@ -30,13 +30,22 @@ Adding any of these needs a discussion, not a drive-by edit:
 
 | Out of v1 | Why |
 |---|---|
-| Cover letter builder | Stretch post-launch (rebuild plan §6). |
 | LinkedIn / GitHub profile import | Out of v1 scope (rebuild plan §2). |
 | Job-board integration / auto-apply | Out of v1 scope. |
 | Mobile apps (Capacitor / Expo) | Out of v1 scope. |
 | Multi-language i18n | Out of v1 scope. |
 | Server-generated PDFs (bulk export, email attachments) | Deferred — see "Future server-side rendering" in Phase handoff. |
 | LaTeX export | Deferred — HTML+CSS print is the primary render path. |
+
+**Lifted 2026-12-12: cover letters.** "Cover letter builder" was on this
+list as a post-launch stretch (rebuild plan §6). The founder lifted it
+after the Dec 2026 market review found every paid competitor ships
+them. The scope is deliberately narrow: **one AI-written, editable
+letter per tailored variant**, generated from that variant's resume and
+job description, printed in the variant's own page settings. It is
+**not** a standalone letter builder, there is no letter template
+gallery, and it is **not Pro-gated yet** (Pro repackaging is separate
+work). Plan: `docs/plans/cover-letters.md`.
 
 **Locked stack** (changing any of these needs a discussion, not a drive-by edit):
 
@@ -2367,6 +2376,16 @@ plan. Drift memo:
   for that drift memo when you're ready to flip Pro back on.
 
 **Next (queued, priority order)**
+
+0. **Cover letters per variant (branch, awaiting local test)** — a
+   "Cover letter" button on every variant opens
+   `/dashboard/resumes/[id]/cover-letter`: generate a letter from the
+   variant's resume + JD on the chat model, revise it with a note or a
+   preset ("Shorter", "More formal"), edit it by hand, print it in the
+   variant's page settings. New table `cover_letters` (migration
+   `0014_cover_letters.sql`), included in the GDPR export (bundle
+   1.1.0). Same honesty rule as Scout: no invented facts. Not
+   Pro-gated. Plan: `docs/plans/cover-letters.md`.
 
 1. **Enable Pro subscription** — Stripe live mode is now active
    (verified 2026-10-10). The remaining step is creating the Pro

@@ -613,6 +613,63 @@ export const resumeAnalyses = pgTable(
   ]
 );
 
+/**
+ * Cover letter — one per tailored variant (Dec 2026, lifts the v1
+ * "cover letter builder" non-goal; plan: docs/plans/cover-letters.md).
+ *
+ * ## Why a table, not a field in `resume_revisions.data`
+ *
+ * The letter is a separate document the user submits next to the
+ * resume. Keeping it out of the revision JSONB means a resume save
+ * never carries the letter along, the ATS scorer and the chat agent
+ * never see it as resume content, and editing the letter never
+ * creates a resume revision.
+ *
+ * ## Shape
+ *
+ * `body` is plain text: paragraphs separated by a blank line,
+ * greeting and sign-off included, so the user can edit every word.
+ * The letterhead (name + contact line) is NOT stored — it is rendered
+ * from the variant's `basics` at view time, so fixing a typo in the
+ * resume header fixes the letter too.
+ *
+ * `jdHash` records which job description the last generation read
+ * (same digest as `resume_analyses.jd_hash`). When the variant's JD
+ * changes, the page can say "this letter was written for an earlier
+ * version of the job description" without any invalidation logic.
+ *
+ * `generatedAt` is the last AI generation (null for a letter the user
+ * typed from scratch). It also drives the short per-letter cooldown in
+ * the generate action.
+ *
+ * One row per resume, enforced by the unique index, so the save and
+ * generate paths both upsert.
+ */
+export const coverLetters = pgTable(
+  'cover_letters',
+  {
+    id: text('id').primaryKey(),
+    resumeId: text('resume_id')
+      .notNull()
+      .references(() => resumes.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    body: text('body').notNull().default(''),
+    jdHash: text('jd_hash'),
+    generatedAt: timestamp('generated_at'),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+    updatedAt: timestamp('updated_at').notNull().defaultNow()
+  },
+  (table) => [
+    uniqueIndex('cover_letters_resume_uniq').on(table.resumeId),
+    index('cover_letters_user_idx').on(table.userId)
+  ]
+);
+
+export type CoverLetter = typeof coverLetters.$inferSelect;
+export type NewCoverLetter = typeof coverLetters.$inferInsert;
+
 export type ResumeAnalysisRow = typeof resumeAnalyses.$inferSelect;
 export type NewResumeAnalysisRow = typeof resumeAnalyses.$inferInsert;
 
