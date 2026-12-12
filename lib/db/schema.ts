@@ -397,6 +397,25 @@ export const applications = pgTable(
     appliedAt: timestamp('applied_at'),
     /** User notes — phone screen dates, recruiter name, follow-ups, etc. */
     notes: text('notes').notNull().default(''),
+    /**
+     * Job tracker (Dec 2026): the tailored variant the user sent for this
+     * job. Nullable — a job can be tracked before (or without) a variant.
+     * `set null` on delete so removing a resume never removes the job
+     * from the tracker. The variant's score is NOT copied here: the
+     * tracker reads it through the same resolver as the resume list
+     * (AGENTS.md principle #10).
+     */
+    resumeId: text('resume_id').references(() => resumes.id, {
+      onDelete: 'set null'
+    }),
+    /** When to nudge the user to follow up. Null = no reminder. */
+    followUpAt: timestamp('follow_up_at'),
+    /**
+     * When the reminder email for the current `followUpAt` went out.
+     * Reset to null whenever `followUpAt` changes, so each date gets at
+     * most one email.
+     */
+    followUpRemindedAt: timestamp('follow_up_reminded_at'),
     createdAt: timestamp('created_at').notNull().defaultNow(),
     updatedAt: timestamp('updated_at').notNull().defaultNow()
   },
@@ -405,7 +424,8 @@ export const applications = pgTable(
       table.userId,
       table.createdAt
     ),
-    index('applications_user_status_idx').on(table.userId, table.status)
+    index('applications_user_status_idx').on(table.userId, table.status),
+    index('applications_follow_up_idx').on(table.followUpAt)
   ]
 );
 
