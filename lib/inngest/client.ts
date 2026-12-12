@@ -3,9 +3,9 @@ import { Inngest, eventType } from 'inngest';
 // Define events as TypeScript types — Inngest v4 uses `eventType()` helper
 // instead of an EventSchemas registry. See:
 // https://www.inngest.com/docs/learn/scheduling
-export type AppEvents = {
-  'app/test': { data: { message: string } };
-};
+// App events live in `./events.ts`; the served function list lives in
+// `./functions.ts` (separate so function modules can import `inngest`
+// from here without an import cycle).
 
 export const inngest = new Inngest({
   id: 'nexstepper'
@@ -22,5 +22,3 @@ export const testEvent = inngest.createFunction(
     return { echoed: event.data.message, at: new Date().toISOString() };
   }
 );
-
-export const functions = [testEvent];
