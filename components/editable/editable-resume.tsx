@@ -62,6 +62,7 @@ import {
   printSettingsToCssVars
 } from '@/lib/print-settings';
 import { triggerPrint } from '@/lib/print/safe-print';
+import { ExportMenu } from '@/components/export/export-menu';
 import { PrintSettingsVars } from './print-settings-vars';
 import { saveResumeAction, autosaveResumeAction } from '@/app/(dashboard)/dashboard/resumes/actions';
 import { InlineIssueTip, pathToSectionId } from '@/lib/inline-issue';
@@ -362,7 +363,13 @@ export function EditableResume({
         {/* Top action row — chrome that's not part of the resume.
             Hidden in print via .no-print. */}
         <div className="no-print flex flex-wrap items-center justify-end gap-3">
-          <div className="flex items-center gap-2">
+          {/* `flex-wrap` here too: this row holds ~10 controls, and without
+              wrapping a narrow editor column (sidebar + right rail open)
+              pushed the row past its left edge, under the sidebar. */}
+          <div
+            className="flex min-w-0 flex-wrap items-center justify-end gap-2"
+            data-testid="editor-toolbar"
+          >
             <TemplateGalleryButton
               disabled={pending}
               // The gallery button needs the parent-owned save trigger
@@ -393,6 +400,19 @@ export function EditableResume({
               <Printer className="mr-2 size-4" />
               Print / Save as PDF
             </Button>
+            <ExportMenu
+              // Live form values, so the file matches the screen even
+              // before the debounced autosave lands. Parsed through the
+              // schema for its defaults; a mid-edit value that fails
+              // validation (a half-typed email) still exports as typed.
+              getData={() => {
+                const values = form.getValues() as unknown;
+                const parsed = resumeDataSchema.safeParse(values);
+                return parsed.success ? parsed.data : (values as ResumeData);
+              }}
+              printSettings={coercePrintSettings(initialPrintSettings)}
+              disabled={pending}
+            />
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button

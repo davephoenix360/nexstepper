@@ -168,7 +168,7 @@ describe('DateRange — editable', () => {
     );
 
     // Both EditableText fields are present (with their placeholders).
-    expect(html).toContain('YYYY');
+    expect(html).toContain('Start');
     expect(html).toContain('Present');
     // But no en-dash separator between them.
     expect(html).not.toContain(EN_DASH);
@@ -221,7 +221,7 @@ describe('DateRange — editable', () => {
     );
 
     expect(html).toContain('Aug 2025');
-    expect(html).toContain('YYYY');
+    expect(html).toContain('Start');
     expect(html).not.toContain(EN_DASH);
   });
 });

@@ -38,13 +38,20 @@ interface KeywordChipsProps {
   size?: 'xs' | 'sm';
   /** Optional fixed height for the wrap container. */
   className?: string;
+  /**
+   * Document mode: the chips flow as inline text at the surrounding
+   * size ("React, Next.js, Tailwind"), with a small "+" after them —
+   * exactly as the line prints. The shared document template uses it.
+   */
+  inline?: boolean;
 }
 
 export function KeywordChips({
   path,
   placeholder = 'keyword',
   size = 'xs',
-  className
+  className,
+  inline = false
 }: KeywordChipsProps) {
   const { control } = useFormContext();
   // useFieldArray gives us stable .id for keys — survives removes + reorders.
@@ -61,6 +68,33 @@ export function KeywordChips({
       );
       (el as HTMLElement | null)?.click();
     });
+  }
+
+  if (inline) {
+    return (
+      <span className={className} data-testid={`keyword-chips-${path.replace(/\./g, '-')}`}>
+        {fields.map((field, i) => (
+          <Chip
+            key={field.id}
+            path={`${path}.${i}`}
+            placeholder={placeholder}
+            size={size}
+            isLast={i === fields.length - 1}
+            onRemove={() => remove(i)}
+            inline
+          />
+        ))}
+        <button
+          type="button"
+          onClick={handleAdd}
+          aria-label={`Add ${placeholder}`}
+          className="no-print ml-1 inline-flex items-center rounded border border-dashed border-zinc-300 px-1 align-middle text-xs leading-4 text-zinc-500 hover:border-zinc-400 hover:text-zinc-700"
+          data-testid={`add-chip-${path.replace(/\./g, '-')}`}
+        >
+          <Plus className="size-3" />
+        </button>
+      </span>
+    );
   }
 
   return (
@@ -108,14 +142,34 @@ function Chip({
   placeholder,
   size,
   isLast,
-  onRemove
+  onRemove,
+  inline = false
 }: {
   path: string;
   placeholder: string;
   size: 'xs' | 'sm';
   isLast: boolean;
   onRemove: () => void;
+  inline?: boolean;
 }) {
+  if (inline) {
+    return (
+      <span className="group/chip relative" data-testid={`chip-${path.replace(/\./g, '-')}`}>
+        <EditableText path={path} placeholder={placeholder} className="inline" />
+        {/* Absolutely placed so the hidden button takes no width: the
+            line reads "React, Next.js" exactly as it prints. */}
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label="Remove"
+          className="no-print absolute -right-1.5 -top-2 z-10 inline-flex size-3.5 items-center justify-center rounded-full bg-white text-zinc-400 opacity-0 shadow-sm ring-1 ring-zinc-200 transition-opacity hover:text-zinc-700 group-hover/chip:opacity-100 focus:opacity-100 focus:outline-none"
+        >
+          <X className="size-2.5" />
+        </button>
+        {!isLast && <span aria-hidden="true">, </span>}
+      </span>
+    );
+  }
   return (
     <span
       className={cn(

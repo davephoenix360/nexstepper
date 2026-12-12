@@ -358,9 +358,9 @@ describe('Per-entry wrapper — print:break-inside-avoid (existing, regression t
     // Minimal / Executive / Creative expose per-entry data-testids; the
     // Classic renderers don't (they're the read-only fixtures used for
     // PDF + preview), so we check those separately via a substring scan.
-    { name: 'minimal', Render: MinimalTemplate, expectedTestIds: ['work-entry-0', 'edu-entry-0', 'proj-entry-0'] },
-    { name: 'executive', Render: ExecutiveTemplate, expectedTestIds: ['work-entry-0', 'edu-entry-0', 'proj-entry-0'] },
-    { name: 'creative', Render: CreativeTemplate, expectedTestIds: ['work-entry-0', 'edu-entry-0', 'proj-entry-0'] }
+    { name: 'minimal', Render: MinimalTemplate, expectedTestIds: ['work-entry-0', 'education-entry-0', 'project-entry-0'] },
+    { name: 'executive', Render: ExecutiveTemplate, expectedTestIds: ['work-entry-0', 'education-entry-0', 'project-entry-0'] },
+    { name: 'creative', Render: CreativeTemplate, expectedTestIds: ['work-entry-0', 'education-entry-0', 'project-entry-0'] }
   ];
 
   for (const { name, Render, expectedTestIds } of fixtures) {

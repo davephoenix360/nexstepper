@@ -111,7 +111,7 @@ export function SortableRow({
       <button
         type="button"
         aria-label={ariaLabel}
-        className="no-print absolute -left-2 top-3 z-10 inline-flex size-7 cursor-grab items-center justify-center rounded border border-zinc-200 bg-white/80 text-zinc-400 opacity-0 shadow-sm transition-opacity hover:text-zinc-700 focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-zinc-300 active:cursor-grabbing group-hover/edit-row:opacity-100"
+        className="no-print absolute -left-8 top-0 z-10 inline-flex size-7 cursor-grab items-center justify-center rounded border border-zinc-200 bg-white/80 text-zinc-400 opacity-0 shadow-sm transition-opacity hover:text-zinc-700 focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-zinc-300 active:cursor-grabbing group-hover/edit-row:opacity-100"
         data-testid={`sortable-handle-${id}`}
         {...listeners}
       >
