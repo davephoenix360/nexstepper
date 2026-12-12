@@ -98,6 +98,12 @@ function collectPlaceholderLiterals(): string[] {
       // `FieldChips`' empty state renders "Add <placeholder>".
       found.add(`Add ${m[1]}`);
     }
+    // `fieldPart(mode, path, 'Institution')` — the shared document
+    // template's joined-line parts carry their placeholder as the
+    // third argument.
+    for (const m of src.matchAll(/fieldPart\(\s*mode,\s*[^,]+,\s*'([^']+)'\s*\)/g)) {
+      found.add(m[1]);
+    }
     // `<Placeholder>Institution</Placeholder>` — the Classic
     // read-only fallback labels.
     for (const m of src.matchAll(/<Placeholder>([^<]+)<\/Placeholder>/g)) {
@@ -280,7 +286,9 @@ describe('an empty section prints no heading', () => {
 describe('the contact strip prints no leading separator', () => {
   /**
    * The separator immediately BEFORE the phone must be absent when
-   * the email is blank — otherwise the strip opens with a stray "·".
+   * the email is blank — otherwise the strip opens with a stray "|".
+   * (Since the Dec 2026 redesign every template uses the Word file's
+   * " | " separator; it used to be "·".)
    *
    * (The separators later in the strip are legitimate: the URL and
    * the city still have content in front of them.)
@@ -290,25 +298,25 @@ describe('the contact strip prints no leading separator', () => {
     const el = [...document.querySelectorAll('span')].find(
       (s) => s.textContent === value
     );
-    return el?.previousElementSibling?.textContent ?? null;
+    return el?.previousElementSibling?.textContent?.trim() ?? null;
   }
 
-  it('creative: no "·" before the phone when the email is blank', () => {
+  it('creative: no "|" before the phone when the email is blank', () => {
     const data = clone(sampleResumeData);
     data.sections.basics.email = '';
     const html = renderToStaticMarkup(
       React.createElement(CreativeTemplate, { data, editable: false })
     );
-    expect(separatorBefore(html, data.sections.basics.phone)).not.toBe('·');
+    expect(separatorBefore(html, data.sections.basics.phone)).not.toBe('|');
   });
 
-  it('executive: no "·" before the phone when the email is blank', () => {
+  it('executive: no "|" before the phone when the email is blank', () => {
     const data = clone(sampleResumeData);
     data.sections.basics.email = '';
     const html = renderToStaticMarkup(
       React.createElement(ExecutiveTemplate, { data, editable: false })
     );
-    expect(separatorBefore(html, data.sections.basics.phone)).not.toBe('·');
+    expect(separatorBefore(html, data.sections.basics.phone)).not.toBe('|');
   });
 
   it('creative: the separator IS there when the email is filled in', () => {
@@ -318,11 +326,14 @@ describe('the contact strip prints no leading separator', () => {
     const html = renderToStaticMarkup(
       React.createElement(CreativeTemplate, { data, editable: false })
     );
-    expect(separatorBefore(html, data.sections.basics.phone)).toBe('·');
+    expect(separatorBefore(html, data.sections.basics.phone)).toBe('|');
   });
 });
 
-describe("Jake's Relevant Coursework", () => {
+describe("Jake's coursework line", () => {
+  // Since the Dec 2026 redesign Jake prints coursework the way the Word
+  // export does: one "Courses: a, b" line under the degree (it used to
+  // be a "Relevant Coursework" 4-column grid).
   function renderJake(data: ResumeData) {
     return renderToStaticMarkup(
       React.createElement(JakeTemplate, { data, editable: false })
@@ -334,18 +345,18 @@ describe("Jake's Relevant Coursework", () => {
     data.sections.education.forEach((e) => {
       e.courses = ['Data Structures', 'Algorithms'];
     });
-    const html = renderJake(data);
-    expect(html).toContain('Relevant Coursework');
-    expect(html).toContain('Data Structures');
+    const text = renderJake(data).replace(/<[^>]+>/g, '');
+    expect(text).toContain('Courses: Data Structures, Algorithms');
   });
 
-  it('prints NO coursework heading when the courses are empty', () => {
+  it('prints NO coursework label when the courses are empty', () => {
     const data = clone(sampleResumeData);
     data.sections.education.forEach((e) => {
       e.courses = [];
     });
     const html = renderJake(data);
-    expect(html).not.toContain('Relevant Coursework');
+    expect(html).not.toContain('Courses:');
+    expect(html).not.toContain('document-coursework');
   });
 
   it('can be hidden by the user through the print-hide list', () => {
@@ -355,25 +366,24 @@ describe("Jake's Relevant Coursework", () => {
     });
     data.print = { hiddenSections: [PRINTABLE_PART_SLUGS.coursework] };
     const html = renderJake(data);
-    // The block is still in the DOM (the user can see it in the
-    // editor) but it carries `print:hidden`, so it does not print.
-    const block = html.match(
-      /<div[^>]*data-testid="jake-coursework"[^>]*>/
-    );
+    // The line is still in the DOM (faded on screen) but it carries
+    // `print:hidden`, so it does not print.
+    const block = html.match(/<p[^>]*data-testid="document-coursework"[^>]*>/);
     expect(block).not.toBeNull();
     expect(block?.[0]).toContain('print:hidden');
-    // And nothing of it survives the print stylesheet.
     const texts = printedTextNodes(html).map((n) => n.text);
-    expect(texts).not.toContain('Relevant Coursework');
+    expect(texts).not.toContain('Data Structures');
   });
 
-  it('renders the courses in a 4-column grid', () => {
+  it('templates whose Word file omits courses do not show them', () => {
     const data = clone(sampleResumeData);
     data.sections.education.forEach((e) => {
       e.courses = ['Data Structures'];
     });
-    const html = renderJake(data);
-    expect(html).toContain('grid-cols-4');
+    const html = renderToStaticMarkup(
+      React.createElement(CreativeTemplate, { data, editable: false })
+    );
+    expect(html).not.toContain('document-coursework');
   });
 });
 

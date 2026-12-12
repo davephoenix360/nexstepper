@@ -419,6 +419,8 @@ interface FieldChipsProps {
    * vertical space in a one-page resume.
    */
   variant?: 'list' | 'chips';
+  /** Editor: flow as inline document text (see `KeywordChips`). */
+  inline?: boolean;
 }
 
 export function FieldChips({
@@ -429,7 +431,8 @@ export function FieldChips({
   chipClassName,
   className,
   chipStyle,
-  variant = 'list'
+  variant = 'list',
+  inline = false
 }: FieldChipsProps) {
   if (mode.editable) {
     return (
@@ -439,6 +442,7 @@ export function FieldChips({
           placeholder={placeholder}
           size={size}
           className={className}
+          inline={inline}
         />
         <FieldLeafAttention path={path} kind="array" />
       </>

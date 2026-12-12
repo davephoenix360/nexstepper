@@ -3,7 +3,9 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { ClassicReadOnly } from '@/components/resume-templates/classic-readonly';
 import { FieldChips } from '@/components/resume-templates/field';
+import { gallerySampleResumeData } from '@/lib/resume-schema/sample';
 import type { ResumeData } from '@/lib/resume-schema';
 
 /**
@@ -28,16 +30,8 @@ import type { ResumeData } from '@/lib/resume-schema';
  *     accent chips are part of that template's identity.
  */
 
-const CLASSIC = readFileSync(
-  resolve(process.cwd(), 'components/resume-templates/classic.tsx'),
-  'utf8'
-);
 const CHIPS = readFileSync(
   resolve(process.cwd(), 'components/editable/keyword-chips.tsx'),
-  'utf8'
-);
-const CREATIVE = readFileSync(
-  resolve(process.cwd(), 'components/resume-templates/creative.tsx'),
   'utf8'
 );
 
@@ -64,34 +58,30 @@ const DATA = {
   }
 } as unknown as ResumeData;
 
-describe('Classic read-only skill rows align', () => {
-  it('uses a single grid for the whole list, not a flex row per entry', () => {
-    // A per-row flex gave every row independent column widths — the
-    // direct cause of the ragged wrapping the user screenshotted.
-    expect(CLASSIC).not.toMatch(/className="flex gap-2 text-\[11pt\]"/);
-    expect(CLASSIC).toMatch(
-      /grid grid-cols-\[minmax\(0,9\.5rem\)_1fr\] items-baseline/
-    );
+/**
+ * Dec 2026 redesign: every template is the shared Word-like document
+ * (components/resume-templates/document-template.tsx). A skill row is
+ * one line of text, "Category: a, b, c", exactly as the Word export
+ * writes it — so the ragged-flex problem above cannot come back (there
+ * are no columns to misalign), and there is no em-dash to ride up.
+ */
+describe('read-only skill rows read like the Word file', () => {
+  const html = renderToStaticMarkup(
+    <ClassicReadOnly data={{ ...gallerySampleResumeData, sections: { ...gallerySampleResumeData.sections, skills: DATA.sections.skills } } as ResumeData} />
+  );
+  const text = html.replace(/<[^>]+>/g, '');
+
+  it('prints each category as "Name: keywords"', () => {
+    expect(text).toContain('Languages: HTML, CSS, JavaScript, Typescript, Python');
+    expect(text).toContain('Technologies/Frameworks: React, Next.js, Flask, WordPress');
+    expect(text).toContain('Relevant Coursework: Android Development, Operating Systems');
   });
 
-  it('applies the grid to skills, languages AND interests', () => {
-    // Same defect existed in all three; fixing only the one the user
-    // happened to screenshot would leave the others looking wrong.
-    const gridCount = (
-      CLASSIC.match(/grid grid-cols-\[minmax\(0,9\.5rem\)_1fr\]/g) ?? []
-    ).length;
-    expect(gridCount).toBe(3);
-  });
-
-  it('keeps the em-dash inside the value cell only', () => {
-    // The em-dash lives in the second grid cell, so it can never ride
-    // up next to the tail of a wrapped label.
-    expect(CLASSIC).toMatch(/`— \$\{s\.keywords\.join\(", "\)\}`/);
-  });
-
-  it('emits an empty value cell rather than dropping the column', () => {
-    // Dropping the span entirely would shift every later row's columns.
-    expect(CLASSIC).toMatch(/\?\s*`— \$\{s\.keywords\.join\(", "\)\}`\s*:\s*""/);
+  it('uses no per-row flex or grid columns and no em-dash', () => {
+    const start = html.indexOf('id="section-skills"');
+    const section = html.slice(start, html.indexOf('</section>', start));
+    expect(section).not.toMatch(/grid-cols-/);
+    expect(section).not.toContain('—');
   });
 });
 
@@ -133,11 +123,8 @@ describe('FieldChips chips variant is opt-in', () => {
     expect(html).toContain('inline-flex flex-wrap');
   });
 
-  it('Creative opts in, keeping its accent-coloured identity', () => {
-    const optIns = (CREATIVE.match(/variant="chips"/g) ?? []).length;
-    expect(optIns).toBe(2);
-    expect(CREATIVE).toMatch(/var\(--accent-/);
-  });
+  // Creative used to opt in to accent pills; since the Dec 2026
+  // redesign it prints the same plain comma list as the Word file.
 });
 
 describe('editor chips read as the resume they print', () => {

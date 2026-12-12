@@ -81,7 +81,7 @@ describe('Jake — profile rows: add', () => {
 
     await userSession.click(screen.getByTestId('add-profile-2'));
 
-    expect(screen.queryAllByTestId('jake-profile-row-2')).toHaveLength(1);
+    expect(screen.queryAllByTestId('profile-row-2')).toHaveLength(1);
     // Both fields must exist — a blank network matches neither the
     // LinkedIn nor the GitHub rendering, so without a network field
     // the new row would have nothing to type into.
@@ -90,9 +90,12 @@ describe('Jake — profile rows: add', () => {
         'editable-sections.basics.profiles.2.network'
       )
     ).toHaveLength(1);
+    // The value field of a new row is the URL — the page (and the Word
+    // file) prints "Network: url", falling back to the username only
+    // for an old row that has a username and no URL.
     expect(
       screen.queryAllByTestId(
-        'editable-sections.basics.profiles.2.username'
+        'editable-sections.basics.profiles.2.url'
       )
     ).toHaveLength(1);
     expect(profiles(form)).toHaveLength(3);
@@ -107,8 +110,8 @@ describe('Jake — profile rows: remove', () => {
     await userSession.click(screen.getByTestId('remove-profile-0'));
 
     // DOM half.
-    expect(screen.queryAllByTestId('jake-profile-row-0')).toHaveLength(1);
-    expect(screen.queryAllByTestId('jake-profile-row-1')).toHaveLength(0);
+    expect(screen.queryAllByTestId('profile-row-0')).toHaveLength(1);
+    expect(screen.queryAllByTestId('profile-row-1')).toHaveLength(0);
     // Form half — the one the old implementation failed. A remove
     // that cleared values but left the row standing passes the DOM
     // check above only if the row count also shrinks; assert the array
@@ -126,7 +129,7 @@ describe('Jake — profile rows: remove', () => {
     expect(profiles(form)).toHaveLength(0);
     // The specific old symptom: a row still on screen whose values
     // had been emptied.
-    expect(screen.queryAllByTestId(/^jake-profile-row-/)).toHaveLength(0);
+    expect(screen.queryAllByTestId(/^profile-row-/)).toHaveLength(0);
     expect(screen.queryAllByTestId(/profiles\.\d+\.username/)).toHaveLength(0);
   });
 
@@ -148,7 +151,7 @@ describe('Jake — profile rows: remove', () => {
     await userSession.click(screen.getByTestId('remove-profile-0'));
 
     expect(profiles(form)).toHaveLength(0);
-    expect(screen.queryAllByTestId(/^jake-profile-row-/)).toHaveLength(0);
+    expect(screen.queryAllByTestId(/^profile-row-/)).toHaveLength(0);
     // The add button stays available to add a fresh one.
     expect(screen.queryAllByTestId('add-profile-0')).toHaveLength(1);
   });
