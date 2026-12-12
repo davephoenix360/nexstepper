@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { applyPrintSheetMode } from '@/lib/print/print-sheet';
 import type { PrintSettingsCssVars } from '@/lib/print-settings';
 
 /**
@@ -47,6 +48,12 @@ export function PrintSettingsVars({ vars }: { vars: PrintSettingsCssVars }) {
   const entryGap = vars['--resume-entry-gap'];
   const bulletGap = vars['--resume-bullet-gap'];
   const headerGap = vars['--resume-header-gap'];
+
+  // Every print surface mounts this, so it is where the page opts in to
+  // printing without the browser's headers and footers (lib/print/print-sheet.ts).
+  useEffect(() => {
+    applyPrintSheetMode();
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
