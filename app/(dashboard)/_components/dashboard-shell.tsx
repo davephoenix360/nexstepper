@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { UserMenu } from '@/components/user-menu';
-import { Home, Settings, Shield, Menu, FileText } from 'lucide-react';
+import { Home, Settings, Shield, Menu, FileText, Briefcase } from 'lucide-react';
 import { Logo } from '@/components/brand/logo';
 
 import type { PlanId } from '@/lib/billing';
@@ -36,6 +36,7 @@ export function DashboardShell({
   const navItems = [
     { href: '/dashboard', icon: Home, label: 'Overview' },
     { href: '/dashboard/resumes', icon: FileText, label: 'Resumes' },
+    { href: '/dashboard/applications', icon: Briefcase, label: 'Applications' },
     { href: '/dashboard/general', icon: Settings, label: 'Account' },
     { href: '/dashboard/security', icon: Shield, label: 'Security' }
   ];

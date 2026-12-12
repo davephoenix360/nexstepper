@@ -1,5 +1,5 @@
 import { headers } from 'next/headers';
-import { and, desc, eq, inArray, lt, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull, lt, lte, sql } from 'drizzle-orm';
 import { db } from './drizzle';
 import {
   applications,
@@ -44,6 +44,11 @@ import {
   type ResumeSections
 } from '@/lib/resume-schema';
 import { parsedJdSchema, type ParsedJd } from '@/lib/jd-parser';
+import {
+  FOLLOW_UP_STATUSES,
+  resolveFollowUpPatch
+} from '@/lib/applications/tracker';
+import type { ApplicationStatus } from '@/lib/jd-parser';
 import { coercePrintSettings } from '@/lib/print-settings';
 import { deriveShareToken } from '@/lib/share';
 
@@ -1258,12 +1263,15 @@ export async function listApplications(
       status: applications.status,
       appliedAt: applications.appliedAt,
       notes: applications.notes,
+      resumeId: applications.resumeId,
+      followUpAt: applications.followUpAt,
+      followUpRemindedAt: applications.followUpRemindedAt,
       createdAt: applications.createdAt,
       updatedAt: applications.updatedAt
     })
     .from(applications)
     .where(eq(applications.userId, userId))
-    .orderBy(desc(applications.createdAt));
+    .orderBy(desc(applications.updatedAt));
 }
 
 /**
@@ -1314,11 +1322,17 @@ export async function createApplication(
   input: {
     jobTitle: string;
     company?: string | null;
+    /** '' for a job tracked without a pasted JD (the tracker's quick add). */
     jdText: string;
-    jdParsed: ParsedJd;
+    /** Null when the JD has not been parsed (tracker quick add). */
+    jdParsed: ParsedJd | null;
     sourceUrl?: string | null;
     sourceBoard?: string | null;
     notes?: string;
+    status?: ApplicationStatus;
+    appliedAt?: Date | null;
+    resumeId?: string | null;
+    followUpAt?: Date | null;
   }
 ): Promise<{ id: string }> {
   const id = crypto.randomUUID();
@@ -1331,9 +1345,102 @@ export async function createApplication(
     jdParsed: input.jdParsed,
     sourceUrl: input.sourceUrl ?? null,
     sourceBoard: input.sourceBoard ?? null,
-    notes: input.notes ?? ''
+    notes: input.notes ?? '',
+    status: input.status ?? 'draft',
+    appliedAt: input.appliedAt ?? null,
+    resumeId: input.resumeId ?? null,
+    followUpAt: input.followUpAt ?? null
   });
   return { id };
+}
+
+/**
+ * True when `resumeId` exists and belongs to `userId`. The tracker
+ * calls this before linking a variant, so a user can never attach
+ * someone else's resume id to their application.
+ */
+export async function resumeBelongsToUser(
+  resumeId: string,
+  userId: string
+): Promise<boolean> {
+  const [row] = await db
+    .select({ id: resumes.id })
+    .from(resumes)
+    .where(and(eq(resumes.id, resumeId), eq(resumes.userId, userId)))
+    .limit(1);
+  return Boolean(row);
+}
+
+/** A follow-up reminder that is due, with what the email needs. */
+export type DueFollowUp = {
+  applicationId: string;
+  jobTitle: string;
+  company: string | null;
+  status: string;
+  appliedAt: Date | null;
+  followUpAt: Date;
+  userId: string;
+  userEmail: string;
+  userName: string;
+};
+
+/**
+ * Applications whose follow-up date has passed and whose reminder
+ * email has not gone out yet, oldest first. Only jobs still in a
+ * follow-up status (applied → offer) are returned. Cross-user by
+ * design: the only caller is the reminder job.
+ */
+export async function listDueFollowUps(
+  now: Date,
+  limit = 200
+): Promise<DueFollowUp[]> {
+  const rows = await db
+    .select({
+      applicationId: applications.id,
+      jobTitle: applications.jobTitle,
+      company: applications.company,
+      status: applications.status,
+      appliedAt: applications.appliedAt,
+      followUpAt: applications.followUpAt,
+      userId: applications.userId,
+      userEmail: user.email,
+      userName: user.name
+    })
+    .from(applications)
+    .innerJoin(user, eq(user.id, applications.userId))
+    .where(
+      and(
+        lte(applications.followUpAt, now),
+        isNull(applications.followUpRemindedAt),
+        inArray(applications.status, [...FOLLOW_UP_STATUSES])
+      )
+    )
+    .orderBy(applications.followUpAt)
+    .limit(limit);
+  return rows.flatMap((r) =>
+    r.followUpAt ? [{ ...r, followUpAt: r.followUpAt }] : []
+  );
+}
+
+/**
+ * Record that the reminder for these applications went out. Guarded on
+ * `follow_up_reminded_at IS NULL` so a retried job step cannot stamp
+ * a row twice.
+ */
+export async function markFollowUpsReminded(
+  applicationIds: string[],
+  at: Date
+): Promise<void> {
+  if (applicationIds.length === 0) return;
+  await db
+    .update(applications)
+    .set({ followUpRemindedAt: at })
+    .where(
+      and(
+        inArray(applications.id, applicationIds),
+        isNull(applications.followUpRemindedAt)
+      )
+    );
 }
 
 /**
@@ -1354,17 +1461,21 @@ export async function updateApplication(
     jdParsed?: ParsedJd;
     sourceUrl?: string | null;
     sourceBoard?: string | null;
-    status?: string;
+    status?: ApplicationStatus;
     appliedAt?: Date | null;
     notes?: string;
-  }
+    resumeId?: string | null;
+    followUpAt?: Date | null;
+  },
+  now: Date = new Date()
 ): Promise<boolean> {
   // Ownership check + read the current row in one query.
   const [existing] = await db
     .select({
       id: applications.id,
       status: applications.status,
-      appliedAt: applications.appliedAt
+      appliedAt: applications.appliedAt,
+      followUpAt: applications.followUpAt
     })
     .from(applications)
     .where(
@@ -1397,6 +1508,23 @@ export async function updateApplication(
     }
   }
   if (patch.appliedAt !== undefined) updates.appliedAt = patch.appliedAt;
+  if (patch.resumeId !== undefined) updates.resumeId = patch.resumeId;
+
+  // Follow-up rules live in one pure helper (lib/applications/tracker.ts):
+  // closing a job clears its reminder, moving to 'applied' schedules the
+  // default one, and any date change re-arms the email.
+  Object.assign(
+    updates,
+    resolveFollowUpPatch(
+      { followUpAt: existing.followUpAt },
+      {
+        status: patch.status,
+        followUpAt: patch.followUpAt,
+        appliedAt: updates.appliedAt ?? existing.appliedAt
+      },
+      now
+    )
+  );
 
   await db
     .update(applications)

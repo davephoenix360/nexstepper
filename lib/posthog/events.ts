@@ -40,6 +40,11 @@ export const PostHogEvents = {
   APPLICATION_CREATED: 'application_created',
   APPLICATION_PARSE_FAILED: 'application_parse_failed',
 
+  // ── Job tracker ─────────────────────────────────────────────────────────
+  APPLICATION_TRACKED: 'application_tracked',
+  APPLICATION_STATUS_CHANGED: 'application_status_changed',
+  FOLLOW_UP_REMINDER_SENT: 'follow_up_reminder_sent',
+
   // ── Sharing ─────────────────────────────────────────────────────────────
   SHARE_LINK_CREATED: 'share_link_created',
   SHARE_LINK_VIEWED: 'share_link_viewed',
@@ -144,6 +149,20 @@ export type EventPropsByName = {
   [PostHogEvents.APPLICATION_PARSE_FAILED]: {
     errorCode: string;
     jdLength: number;
+  };
+  [PostHogEvents.APPLICATION_TRACKED]: {
+    applicationId: string;
+    status: string;
+    hasVariant: boolean;
+    hasFollowUp: boolean;
+  };
+  [PostHogEvents.APPLICATION_STATUS_CHANGED]: {
+    applicationId: string;
+    status: string;
+  };
+  [PostHogEvents.FOLLOW_UP_REMINDER_SENT]: {
+    applicationId: string;
+    status: string;
   };
   [PostHogEvents.SHARE_LINK_CREATED]: {
     resumeId: string;

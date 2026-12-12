@@ -127,7 +127,10 @@ export function Dialog({
     if (!el) return;
     if (open && !el.open) el.showModal();
     else if (!open && el.open) el.close();
-  }, [open]);
+    // `mounted` is a dependency so a Dialog that MOUNTS already open
+    // shows: on the first pass the portal is not rendered yet (ref is
+    // null), and without this the effect never re-runs.
+  }, [open, mounted]);
 
   // Body scroll lock — see the docstring above. Uses the shared
   // ref-counted lock rather than capturing/restoring the value

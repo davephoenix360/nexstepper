@@ -7,8 +7,14 @@ import { auth } from '@/lib/auth';
 import {
   createApplication,
   deleteApplication,
+  resumeBelongsToUser,
   updateApplication
 } from '@/lib/db/queries';
+import {
+  trackApplicationInputSchema,
+  updateTrackedApplicationInputSchema,
+  resolveFollowUpPatch
+} from '@/lib/applications/tracker';
 import {
   createApplicationInputSchema,
   parseJd,
@@ -190,6 +196,131 @@ export async function deleteApplicationAction(
   const ok = await deleteApplication(applicationId, session.user.id);
   if (!ok) {
     return { ok: false, error: 'Application not found' };
+  }
+
+  revalidatePath('/dashboard/applications');
+  return { ok: true, data: { id: applicationId } };
+}
+
+// ─── Job tracker (Dec 2026) ─────────────────────────────────────────────────
+//
+// The tracker adds a job WITHOUT the JD parser: a user tracking an
+// application wants to type a title and a company, not wait 30s for an
+// AI parse. `jdText` stays '' and `jdParsed` null until a JD is attached.
+// Plan: docs/plans/job-application-tracker.md
+
+/**
+ * Add a job to the tracker. Moving straight to 'applied' stamps
+ * `appliedAt` and schedules the default follow-up (one week), unless
+ * the user picked a date themselves.
+ */
+export async function trackApplicationAction(
+  input: unknown
+): Promise<ActionResult<{ id: string }>> {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session?.user) {
+    return { ok: false, error: 'Not signed in' };
+  }
+
+  const parsed = trackApplicationInputSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: 'Invalid input',
+      fieldErrors: parsed.error.flatten().fieldErrors
+    };
+  }
+  const data = parsed.data;
+
+  if (data.resumeId && !(await resumeBelongsToUser(data.resumeId, session.user.id))) {
+    return { ok: false, error: 'Resume not found' };
+  }
+
+  const now = new Date();
+  const appliedAt =
+    data.appliedAt ?? (data.status === 'applied' ? now : null);
+  const followUp = resolveFollowUpPatch(
+    { followUpAt: null },
+    {
+      status: data.status,
+      followUpAt: data.followUpAt,
+      appliedAt
+    },
+    now
+  );
+
+  const created = await createApplication(session.user.id, {
+    jobTitle: data.jobTitle,
+    company: data.company ?? null,
+    jdText: '',
+    jdParsed: null,
+    sourceUrl: data.sourceUrl ?? null,
+    sourceBoard: data.sourceUrl ? null : 'manual',
+    notes: data.notes ?? '',
+    status: data.status,
+    appliedAt,
+    resumeId: data.resumeId ?? null,
+    followUpAt: followUp.followUpAt ?? null
+  });
+
+  trackServer(session.user.id, PostHogEvents.APPLICATION_TRACKED, {
+    applicationId: created.id,
+    status: data.status,
+    hasVariant: Boolean(data.resumeId),
+    hasFollowUp: Boolean(followUp.followUpAt)
+  });
+
+  revalidatePath('/dashboard/applications');
+  return { ok: true, data: { id: created.id } };
+}
+
+/**
+ * Edit a tracked job: status moves on the board, the edit dialog, and
+ * "snooze" / "done" on a follow-up. PATCH semantics; `null` clears a
+ * nullable field.
+ */
+export async function updateTrackedApplicationAction(
+  input: unknown
+): Promise<ActionResult<{ id: string }>> {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session?.user) {
+    return { ok: false, error: 'Not signed in' };
+  }
+
+  const parsed = updateTrackedApplicationInputSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: 'Invalid input',
+      fieldErrors: parsed.error.flatten().fieldErrors
+    };
+  }
+  const { applicationId, ...patch } = parsed.data;
+
+  if (patch.resumeId && !(await resumeBelongsToUser(patch.resumeId, session.user.id))) {
+    return { ok: false, error: 'Resume not found' };
+  }
+
+  const ok = await updateApplication(applicationId, session.user.id, {
+    ...(patch.jobTitle !== undefined ? { jobTitle: patch.jobTitle } : {}),
+    ...(patch.company !== undefined ? { company: patch.company } : {}),
+    ...(patch.sourceUrl !== undefined ? { sourceUrl: patch.sourceUrl } : {}),
+    ...(patch.status !== undefined ? { status: patch.status } : {}),
+    ...(patch.appliedAt !== undefined ? { appliedAt: patch.appliedAt } : {}),
+    ...(patch.notes !== undefined ? { notes: patch.notes } : {}),
+    ...(patch.resumeId !== undefined ? { resumeId: patch.resumeId } : {}),
+    ...(patch.followUpAt !== undefined ? { followUpAt: patch.followUpAt } : {})
+  });
+
+  if (!ok) {
+    return { ok: false, error: 'Application not found' };
+  }
+
+  if (patch.status !== undefined) {
+    trackServer(session.user.id, PostHogEvents.APPLICATION_STATUS_CHANGED, {
+      applicationId,
+      status: patch.status
+    });
   }
 
   revalidatePath('/dashboard/applications');
