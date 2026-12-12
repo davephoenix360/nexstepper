@@ -194,7 +194,7 @@ describe('globals.css: the body-text override', () => {
 
 describe('section-spacing is var-driven in every template', () => {
   // Each template's inter-section wrapper must use
-  // `space-y-[var(--resume-section-spacing)]`. Without it, the
+  // `space-y-` or `gap-[var(--resume-section-spacing)]`. Without it, the
   // section-spacing popover does nothing on screen.
   const templates = [
     'modern',
@@ -205,11 +205,18 @@ describe('section-spacing is var-driven in every template', () => {
   ];
   for (const t of templates) {
     it(`${t} uses the section-spacing var on its inter-section wrapper`, () => {
-      const src = readFileSync(
+      let src = readFileSync(
         resolve(process.cwd(), `components/resume-templates/${t}.tsx`),
         'utf8'
       );
-      expect(src).toMatch(/space-y-\[var\(--resume-section-spacing\)\]/);
+      // Templates delegate to the shared DocumentTemplate.
+      if (/<DocumentTemplate\b/.test(src)) {
+        src = readFileSync(
+          resolve(process.cwd(), 'components/resume-templates/document-template.tsx'),
+          'utf8'
+        );
+      }
+      expect(src).toMatch(/(?:space-y|gap)-\[var\(--resume-section-spacing\)\]/);
     });
   }
 });

@@ -103,8 +103,22 @@
     {
       "idx": 14,
       "version": "7",
-      "when": 1797070376631,
-      "tag": "0014_optimal_jigsaw",
+      "when": 1797070268929,
+      "tag": "0014_cover_letters",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797098913550,
+      "tag": "0015_cover_letter_content",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797103620081,
+      "tag": "0016_lifecycle_email_opt_out",
       "breakpoints": true
     }
   ]

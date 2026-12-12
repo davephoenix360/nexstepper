@@ -48,7 +48,7 @@ on the static `/email-unsubscribed` page. Password-reset email is unaffected.
 - Inngest payloads carry the user id only, never an email address.
 
 ## DB / schema
-Migration `0014_optimal_jigsaw.sql`: `user.lifecycle_emails_opt_out boolean
+Migration `0016_lifecycle_email_opt_out.sql`: `user.lifecycle_emails_opt_out boolean
 not null default false`. Additive; Better Auth never writes it.
 
 ## Dependencies
