@@ -267,6 +267,7 @@ export default async function ResumeEditorPage({
               initialPrintSettings={printSettings}
               isMaster={resume.isMaster}
               initialDynamicTips={dynamicTips}
+              canExportWord={PLANS[planId].wordExport}
             />
           </VariantIssuesProvider>
         </div>

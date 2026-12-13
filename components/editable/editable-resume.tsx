@@ -94,6 +94,8 @@ interface EditableResumeProps {
    * `CRITERIA_TIPS` fallback.
    */
   initialDynamicTips?: DynamicTips;
+  /** Pro: Word (.docx) download. Resolved server-side by the page. */
+  canExportWord?: boolean;
 }
 
 export function EditableResume({
@@ -101,6 +103,7 @@ export function EditableResume({
   initialData,
   initialPrintSettings,
   isMaster,
+  canExportWord = false,
   initialDynamicTips = {}
 }: EditableResumeProps) {
   const router = useRouter();
@@ -412,6 +415,7 @@ export function EditableResume({
               }}
               printSettings={coercePrintSettings(initialPrintSettings)}
               disabled={pending}
+              canExportWord={canExportWord}
             />
             <Tooltip>
               <TooltipTrigger asChild>

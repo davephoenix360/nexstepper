@@ -1,5 +1,5 @@
 import { headers } from 'next/headers';
-import { and, desc, eq, inArray, lt, sql } from 'drizzle-orm';
+import { and, count, desc, eq, inArray, isNotNull, lt, sql } from 'drizzle-orm';
 import { db } from './drizzle';
 import {
   applications,
@@ -2348,4 +2348,18 @@ export async function upsertCoverLetter({
     })
     .returning();
   return rows[0] ?? null;
+}
+
+/**
+ * How many of the user's letters the AI has written (`generatedAt` set).
+ * Drives the Free cover letter allowance (lib/billing/entitlements.ts).
+ * Deleting a variant deletes its letter, which frees the slot: that is
+ * fine at Free's allowance of one and keeps the rule easy to explain.
+ */
+export async function countAiCoverLetters(userId: string): Promise<number> {
+  const rows = await db
+    .select({ n: count() })
+    .from(coverLetters)
+    .where(and(eq(coverLetters.userId, userId), isNotNull(coverLetters.generatedAt)));
+  return Number(rows[0]?.n ?? 0);
 }

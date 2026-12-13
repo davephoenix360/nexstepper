@@ -34,6 +34,7 @@ import { triggerPrint } from '@/lib/print/safe-print';
 import type { PrintSettingsCssVars } from '@/lib/print-settings';
 import type { ResumeData } from '@/lib/resume-schema';
 import { cn } from '@/lib/utils';
+import Link from 'next/link';
 
 import { generateCoverLetterAction, saveCoverLetterAction } from '../actions';
 import { LetterLineList } from './letter-line-list';
@@ -66,7 +67,8 @@ export function CoverLetterEditor({
   templateId,
   printVars,
   initialContent,
-  hasJobDescription
+  hasJobDescription,
+  aiLockedMessage
 }: {
   resumeId: string;
   basics: ResumeData['sections']['basics'];
@@ -74,6 +76,12 @@ export function CoverLetterEditor({
   printVars: PrintSettingsCssVars;
   initialContent: CoverLetterContent;
   hasJobDescription: boolean;
+  /**
+   * Set when this Free user has used their AI letter allowance and this
+   * variant's letter is not one of them. The server enforces the same
+   * rule in `generateCoverLetterAction`; this only explains it upfront.
+   */
+  aiLockedMessage?: string | null;
 }) {
   const [content, setContent] = useState<CoverLetterContent>(initialContent);
   const [savedJson, setSavedJson] = useState(() => JSON.stringify(initialContent));
@@ -82,6 +90,8 @@ export function CoverLetterEditor({
   const [status, setStatus] = useState<string | null>(null);
   const [isGenerating, startGenerating] = useTransition();
   const [isSaving, startSaving] = useTransition();
+  const [lockedMessage, setLockedMessage] = useState<string | null>(aiLockedMessage ?? null);
+  const aiLocked = lockedMessage !== null;
 
   // Rendered in the browser's locale; the date line opts out of the
   // hydration text check (see CoverLetterDocument).
@@ -107,6 +117,10 @@ export function CoverLetterEditor({
         todayLabel
       });
       if (!result.ok) {
+        if (result.code === 'pro_required') {
+          setLockedMessage(result.error);
+          return;
+        }
         setError(result.error);
         return;
       }
@@ -174,11 +188,22 @@ export function CoverLetterEditor({
               one by hand.
             </p>
           ) : null}
+          {aiLocked ? (
+            <div
+              className="space-y-2 rounded-md border border-primary/40 bg-primary/5 p-2.5 text-xs"
+              data-testid="cover-letter-upgrade"
+            >
+              <p>{lockedMessage}</p>
+              <Button asChild size="sm">
+                <Link href="/pricing">See Pro</Link>
+              </Button>
+            </div>
+          ) : null}
           <Button
             type="button"
             size="sm"
             onClick={() => generate('')}
-            disabled={busy || !hasJobDescription}
+            disabled={busy || !hasJobDescription || aiLocked}
             data-testid="cover-letter-generate"
           >
             {isGenerating ? (
@@ -188,7 +213,7 @@ export function CoverLetterEditor({
             )}
             {hasBody ? 'Rewrite the body' : 'Write my cover letter'}
           </Button>
-          {hasBody && hasJobDescription ? (
+          {hasBody && hasJobDescription && !aiLocked ? (
             <>
               <div className="flex flex-wrap gap-1.5">
                 {COVER_LETTER_PRESETS.map((preset) => (

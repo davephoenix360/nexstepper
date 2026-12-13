@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useRouter } from 'next/navigation';
 import { ChevronDown, Download, FileText, FileType2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -73,13 +74,21 @@ async function buildExport(
 export function ExportMenu({
   getData,
   printSettings,
-  disabled
+  disabled,
+  canExportWord = false
 }: {
   /** Returns the resume as currently edited. */
   getData: () => ResumeData;
   printSettings?: PrintSettings;
   disabled?: boolean;
+  /**
+   * Word export is Pro (docs/plans/pro-packaging.md). Free users see the
+   * item with a Pro badge that leads to /pricing. The file is built in
+   * the browser, so this is a product gate, not a security boundary.
+   */
+  canExportWord?: boolean;
 }) {
+  const router = useRouter();
   const [busy, setBusy] = React.useState<ExportFormat | null>(null);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -115,11 +124,21 @@ export function ExportMenu({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem
-            onSelect={() => void handleExport('docx')}
+            onSelect={() =>
+              canExportWord ? void handleExport('docx') : router.push('/pricing')
+            }
             data-testid="export-docx"
           >
             <FileType2 className="mr-2 size-4" />
             Word (.docx)
+            {canExportWord ? null : (
+              <span
+                className="ml-auto pl-3 text-xs font-medium text-primary"
+                data-testid="export-docx-pro"
+              >
+                Pro
+              </span>
+            )}
           </DropdownMenuItem>
           <DropdownMenuItem
             onSelect={() => void handleExport('txt')}
