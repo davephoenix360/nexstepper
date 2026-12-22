@@ -6,6 +6,8 @@ import * as schema from '@/lib/db/schema';
 import { sendPasswordResetEmail } from '@/lib/email/reset-password';
 import { readGoogleCredentials } from '@/lib/auth-google';
 import { getTurnstileConfig, turnstileAuthPlugins } from '@/lib/turnstile';
+import { lifecycleEmailPlugin } from '@/lib/email/lifecycle/auth-plugin';
+import { startLifecycleSequence } from '@/lib/email/lifecycle/start';
 
 /**
  * Social providers (Google), registered conditionally.
@@ -154,6 +156,20 @@ export const auth = betterAuth({
     additionalFields: {}
   },
   /**
+   * Start the activation email sequence (lib/inngest/lifecycle.ts) for
+   * every NEW user, email+password and Google alike. Never throws: a
+   * failed event send must not fail a signup.
+   */
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (createdUser) => {
+          await startLifecycleSequence(createdUser.id);
+        }
+      }
+    }
+  },
+  /**
    * Trusted origins for inbound requests (TOP-LEVEL option, not under
    * `advanced` — earlier 4e503e9 put it under `advanced` which silently
    * no-ops the config in Better Auth 1.6+). Required because Vercel's
@@ -208,7 +224,13 @@ export const auth = betterAuth({
    * Empty when Turnstile is not configured, so a deployment without
    * the env vars keeps working (and logs the misconfiguration).
    */
-  plugins: [nextCookies(), ...turnstileAuthPlugins(getTurnstileConfig())]
+  plugins: [
+    nextCookies(),
+    ...turnstileAuthPlugins(getTurnstileConfig()),
+    // One-click unsubscribe for lifecycle email, on this existing route
+    // so it costs no extra Serverless Function. See the plugin file.
+    lifecycleEmailPlugin()
+  ]
 });
 
 export type Auth = typeof auth;

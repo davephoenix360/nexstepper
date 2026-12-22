@@ -21,6 +21,15 @@ export const user = pgTable('user', {
   email: text('email').notNull().unique(),
   emailVerified: boolean('email_verified').notNull().default(false),
   image: text('image'),
+  /**
+   * True once the user unsubscribes from lifecycle email (welcome +
+   * activation nudges, `lib/email/lifecycle/`). Not a Better Auth
+   * field: Better Auth never writes it, and the DB default fills it on
+   * signup. Account email (password reset) ignores it.
+   */
+  lifecycleEmailsOptOut: boolean('lifecycle_emails_opt_out')
+    .notNull()
+    .default(false),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow()
 });

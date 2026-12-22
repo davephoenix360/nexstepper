@@ -113,6 +113,13 @@
       "when": 1797098913550,
       "tag": "0015_cover_letter_content",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797103620081,
+      "tag": "0016_lifecycle_email_opt_out",
+      "breakpoints": true
     }
   ]
 }
