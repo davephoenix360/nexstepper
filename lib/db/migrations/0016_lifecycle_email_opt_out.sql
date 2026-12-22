@@ -1,1 +1,1 @@
-ALTER TABLE "user" ADD COLUMN "lifecycle_emails_opt_out" boolean DEFAULT false NOT NULL;
+ALTER TABLE "user" ADD COLUMN IF NOT EXISTS "lifecycle_emails_opt_out" boolean DEFAULT false NOT NULL;
