@@ -43,7 +43,10 @@ const FREE_FEATURES = [
   // stop: chat continues on the $0 chain under a 600K daily token cap.
   '20 Pro messages/day, then free models',
   'All starter templates',
-  'PDF export'
+  // Pro packaging, Dec 2026 (docs/plans/pro-packaging.md). Numbers
+  // mirror `PLANS.free.aiCoverLetters`; keep them in step.
+  '1 AI-written cover letter to try',
+  'PDF and plain-text export'
 ];
 
 const PRO_FEATURES = [
@@ -54,6 +57,11 @@ const PRO_FEATURES = [
   // a user hits it. Free's 20 Pro turns are a separate, finite allowance;
   // its remaining chat runs on the $0 chain under a 600K token cap.
   'Generous AI chat — 500K tokens a day, resets at midnight',
+  // `PLANS.pro.aiCoverLetters` / `wordExport`. Interview prep is gated
+  // in PLANS too but is not built, so it is NOT listed (same rule as
+  // the removed collab lines below).
+  'Unlimited AI cover letters, tailored to each job',
+  'Word (.docx) download for every resume',
   // REMOVED 2026-10-21: "Peer reviews" and "Real-time collaboration".
   // Neither exists. There is no reviews table, no invite flow, and
   // `lib/liveblocks/server.ts` is imported by nothing. Both were

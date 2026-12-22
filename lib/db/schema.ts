@@ -193,7 +193,18 @@ export const PLANS = {
      */
     chatTokensPerDay: 600_000,
     canOptimize: false,
-    canCollab: false
+    canCollab: false,
+    /**
+     * Pro packaging (Dec 2026, docs/plans/pro-packaging.md). Free can
+     * AI-write cover letters for this many variants, so the feature is
+     * tried before it is sold. Hand-writing and editing a letter stay
+     * free on every variant; only AI generation counts.
+     */
+    aiCoverLetters: 1,
+    /** Word (.docx) download. Plain text and print-to-PDF stay free. */
+    wordExport: false,
+    /** Interview prep (not built yet). The gate exists so it ships Pro. */
+    interviewPrep: false
   },
   pro: {
     id: 'pro' as const,
@@ -206,7 +217,10 @@ export const PLANS = {
      */
     chatTokensPerDay: 500_000,
     canOptimize: true,
-    canCollab: true
+    canCollab: true,
+    aiCoverLetters: Infinity,
+    wordExport: true,
+    interviewPrep: true
   }
 } as const;
 

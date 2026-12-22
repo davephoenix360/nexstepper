@@ -30,3 +30,10 @@ export type {
 export { requirePro } from './require-pro';
 
 export { usePlanFromProps, useIsPro } from './use-user-plan';
+
+export {
+  canGenerateCoverLetter,
+  coverLetterUpgradeMessage,
+  entitlementsFor
+} from './entitlements';
+export type { Entitlements } from './entitlements';

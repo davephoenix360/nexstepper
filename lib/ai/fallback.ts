@@ -577,6 +577,8 @@ async function resolveModel(
 export type TextWithFallbackResult = {
   text: string;
   modelUsed: string;
+  /** Why the model stopped: 'stop', 'length' (hit the output cap), … */
+  finishReason?: string;
   usage: { inputTokens: number; outputTokens: number };
 };
 
@@ -587,7 +589,8 @@ export async function generateTextWithFallbacks({
   temperature = 0,
   abortSignal,
   maxOutputTokens,
-  observability
+  observability,
+  validate
 }: {
   models: readonly (LanguageModel | string)[];
   system: string;
@@ -597,6 +600,13 @@ export async function generateTextWithFallbacks({
   /** Per-call output cap. Defaults to 4K — text-formatting jobs are small. */
   maxOutputTokens?: number;
   observability?: AiObservabilityContext;
+  /**
+   * Optional output check. Return a reason to REJECT the output (the
+   * chain moves on to the next model), or null to accept it. For jobs
+   * where a model can "succeed" with unusable text, e.g. a reply cut
+   * off by its output cap.
+   */
+  validate?: (output: { text: string; finishReason: string }) => string | null;
 }): Promise<TextWithFallbackResult> {
   let lastError: unknown = null;
   const traceContext = {
@@ -626,10 +636,14 @@ export async function generateTextWithFallbacks({
             maxOutputTokens: maxOutputTokens ?? 4_000
           })
       });
+      const finishReason = String(result.finishReason ?? 'unknown');
+      const rejected = validate?.({ text: result.text, finishReason }) ?? null;
+      if (rejected) throw new Error(`output rejected: ${rejected}`);
       console.info(`[ai] served by ${modelName}`);
       return {
         text: result.text,
         modelUsed: modelName,
+        finishReason,
         usage: {
           inputTokens: result.usage?.inputTokens ?? 0,
           outputTokens: result.usage?.outputTokens ?? 0
